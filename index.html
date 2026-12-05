@@ -23,6 +23,7 @@
   --accent:#FF5C35; --accent2:#FFA24A; --accent-soft:rgba(255,92,53,.14);
   --track:#2C2C34; --ok:#3DDC97; --danger:#FF6B6B;
   --topbar:64px; --statusbar:32px; --mtabs:0px;
+  --sab:env(safe-area-inset-bottom,0px); --sat:env(safe-area-inset-top,0px);
   color-scheme:dark;
 }
 :root[data-theme="light"]{
@@ -44,11 +45,11 @@ h1,h2,h3,.display{font-family:"Space Grotesk","Inter",sans-serif;margin:0}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
 ::selection{background:var(--accent);color:#fff}
-.app{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:var(--topbar) 1fr var(--statusbar);height:100dvh}
+.app{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:calc(var(--topbar) + var(--sat)) 1fr var(--statusbar);height:100dvh}
 
 /* ---------- Topbar ---------- */
 .topbar{
-  display:flex;align-items:center;gap:12px;padding:0 16px;
+  display:flex;align-items:center;gap:12px;padding:var(--sat) 16px 0;
   background:linear-gradient(180deg,var(--panel2),var(--panel));
   border-bottom:1px solid var(--line);position:relative;z-index:10;
 }
@@ -348,6 +349,16 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
 .fab svg{width:22px;height:22px}.fab:active{transform:scale(.94)}
 .panel-left .rtabs{padding-right:10px}.panel-left .rtabs button{padding:8px 8px}
 .slide-row{display:flex;align-items:center;gap:7px;margin-bottom:6px}.slide-row img{width:30px;height:40px;object-fit:cover;border-radius:6px;border:1px solid var(--line);background:var(--bg2);flex:none}.slide-row .vinput{margin:0;flex:1;min-width:0}.slide-row .tiny-btn{flex:none}
+.tour{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);width:min(92vw,380px);background:var(--panel);border:1px solid var(--line2);border-radius:16px;padding:16px 16px 14px;box-shadow:0 24px 60px -20px rgba(0,0,0,.85);z-index:80}
+.tour[hidden]{display:none}
+.tour h3{font:700 16px/1.25 "Space Grotesk","Inter",sans-serif;margin:3px 0 6px}
+.tour p{margin:0 0 14px;color:var(--muted);font-size:13px;line-height:1.55}
+.tour-step{font:600 10px/1 "Inter",sans-serif;letter-spacing:.1em;color:var(--accent);text-transform:uppercase}
+.tour-actions{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+.tour-actions #tourSkip{margin-right:auto}
+.tour-actions .btn-primary,.tour-actions .btn-ghost{height:36px;padding:0 14px;font-size:12px}
+.tour-hl{outline:2px solid var(--accent)!important;outline-offset:4px;border-radius:12px;animation:tourPulse 1.4s ease-in-out infinite}
+@keyframes tourPulse{50%{outline-offset:7px;outline-color:var(--accent2)}}
 .stk-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:12px}
 .stk{aspect-ratio:1;display:grid;place-items:center;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--c,var(--accent));transition:.15s}
 .stk:hover,.stk:focus-visible{border-color:var(--accent);background:var(--accent-soft);transform:translateY(-1px)}
@@ -405,12 +416,12 @@ body.focus .stage-hint{opacity:.6}
 }
 @media(max-width:860px){
   :root{--topbar:58px;--statusbar:0px;--mtabs:68px}
-  .app{grid-template-rows:var(--topbar) 1fr var(--mtabs) var(--statusbar)}
+  .app{grid-template-rows:calc(var(--topbar) + var(--sat)) 1fr calc(var(--mtabs) + var(--sab)) var(--statusbar)}
   .topbar{padding:0 11px;gap:8px}
   .brand .tag,.proj{display:none}
   .brand h1{font-size:16px}
   /* every control stays on the phone's top bar; Export shrinks to an icon */
-  .topbar{gap:5px;padding:0 8px}
+  .topbar{gap:5px;padding:var(--sat) 8px 0}
   .topbar .top-spacer{flex:1 1 0;min-width:0}
   .topbar .iconbtn{width:34px;height:34px;border-radius:9px}
   .topbar .iconbtn svg{width:17px;height:17px}
@@ -455,7 +466,7 @@ body.focus .stage-hint{opacity:.6}
   section[data-group="3d"]{order:9;padding-bottom:24px}
   .dgrid{grid-template-columns:1fr 1fr}
   /* bottom nav: a glow rail on each side of a raised + (add screenshots) */
-  .mtabs{display:grid;grid-template-columns:minmax(0,1fr) 76px minmax(0,1fr);align-items:stretch;background:linear-gradient(180deg,var(--panel),var(--panel2));border-top:1px solid var(--line);z-index:20;position:relative}
+  .mtabs{display:grid;grid-template-columns:minmax(0,1fr) 76px minmax(0,1fr);align-items:stretch;padding-bottom:var(--sab);box-sizing:border-box;background:linear-gradient(180deg,var(--panel),var(--panel2));border-top:1px solid var(--line);z-index:20;position:relative}
   .mrail{display:flex;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:0 2px 3px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;
     -webkit-mask-image:linear-gradient(90deg,transparent,#000 10px,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(90deg,transparent,#000 10px,#000 calc(100% - 18px),transparent)}
   #mrailR{-webkit-mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 10px),transparent);mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 10px),transparent)}
@@ -472,7 +483,8 @@ body.focus .stage-hint{opacity:.6}
   .mtabs .madd:active{transform:scale(.92)}
   .mtabs button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   .statusbar{display:none}
-  .toast{bottom:calc(var(--mtabs) + 38px);width:max-content;max-width:min(92vw,420px);white-space:normal;text-align:left}
+  .tour{bottom:calc(var(--mtabs) + var(--sab) + 40px)}
+  .toast{bottom:calc(var(--mtabs) + var(--sab) + 38px);width:max-content;max-width:min(92vw,420px);white-space:normal;text-align:left}
   body.focus .main{grid-template-columns:1fr}
 }
 @media(max-width:420px){
@@ -673,6 +685,7 @@ body.focus .stage-hint{opacity:.6}
         <input type="file" id="projectFile" accept=".suum,application/json" hidden>
         <div class="grid2" style="margin-top:7px"><button class="tiny-btn" id="shareScene">Copy share link</button><button class="tiny-btn" id="zipAll">ZIP all images</button></div>
         <button class="tiny-btn" id="installApp" style="width:100%;margin-top:6px">Install app / share into Suum</button>
+        <button class="tiny-btn" id="replayTour" type="button" style="width:100%;margin-top:6px">Show the guide again</button>
 
         <div class="s-head" style="margin-top:18px"><div class="s-title">Brand kit</div><button class="tiny-btn" id="saveBrand">Save</button></div>
         <select class="vinput" id="brandFont" aria-label="Brand font"><option>Space Grotesk</option><option>Inter</option><option>Noto Sans Khmer</option></select>
@@ -851,6 +864,8 @@ body.focus .stage-hint{opacity:.6}
         <div class="vidlabels">Codec</div><div class="seg" id="codec"></div>
         <div class="vidlabels">Bitrate</div><div class="seg" id="bitrate"></div>
         <button class="recbtn" id="rec"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="7"/></svg>Record video</button>
+        <button class="btn-ghost" id="exportMp4" type="button" style="width:100%;margin-top:8px">Export MP4 (frame by frame)</button>
+        <p class="note">Renders every frame itself, so it is smooth on any device and ready for Instagram, TikTok and LinkedIn where the browser can encode H.264 and AAC.</p>
         <p class="note">Scrub and preview before exporting. Motion, text, stagger, music and audio levels are all rendered in real time. WebM/VP9 in Chrome, MP4 where supported.</p>
       </section>
 
@@ -870,6 +885,16 @@ body.focus .stage-hint{opacity:.6}
 </div>
 
 <div class="mobar"><button class="btn-primary" id="expMob"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>Export image</button></div>
+<div class="tour" id="tour" role="dialog" aria-labelledby="tourTitle" aria-describedby="tourText" hidden>
+  <div class="tour-step" id="tourStep"></div>
+  <h3 id="tourTitle"></h3>
+  <p id="tourText"></p>
+  <div class="tour-actions">
+    <button class="tiny-btn" id="tourSkip" type="button">Skip</button>
+    <button class="btn-ghost" id="tourSample" type="button" hidden>Try a sample scene</button>
+    <button class="btn-primary" id="tourNext" type="button">Next</button>
+  </div>
+</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <div class="cmdOverlay" id="cmdOverlay">
@@ -1757,7 +1782,8 @@ function drawMeshGL(M,R,f,cx,cy,P,K,alpha){
   const st=32;
   gl.enableVertexAttribArray(GL.loc.aPos);gl.enableVertexAttribArray(GL.loc.aUV);gl.enableVertexAttribArray(GL.loc.aL);
   M.groups.forEach((tris,tex)=>{
-    const a=new Float32Array(tris.length*8);
+    const need=tris.length*8;if(!GL.scratch||GL.scratch.length<need)GL.scratch=new Float32Array(Math.ceil(need*1.5));
+    const a=GL.scratch;
     tris.forEach((v,i)=>{
       const p=R(v.x*f,v.y*f,v.z*f),n=R(v.n[0],v.n[1],v.n[2]);
       const zz=Math.max(-P*.9,p[2]),w=(P+zz)/P;
@@ -1765,16 +1791,17 @@ function drawMeshGL(M,R,f,cx,cy,P,K,alpha){
       const dif2=Math.max(0,n[0]*.45+n[1]*-.5+n[2]*.74);
       const front=v.n[2]<-.99&&v.z<0;
       const sh=front?.9+.1*dif:.58+.5*dif+.42*dif2,sp=front?0:spec*.35;
-      a.set([(cx+p[0]/w)*K,(cy+p[1]/w)*K,zz/(P*3),w,v.u,v.v,sh,sp],i*8);
+      const o=i*8;a[o]=(cx+p[0]/w)*K;a[o+1]=(cy+p[1]/w)*K;a[o+2]=zz/(P*3);a[o+3]=w;a[o+4]=v.u;a[o+5]=v.v;a[o+6]=sh;a[o+7]=sp;
     });
     if(!GL.texMap)GL.texMap=new WeakMap();
     let gt=tex._keep?GL.texMap.get(tex):GL.tex,fresh=!tex._keep;
     if(!gt){gt=gl.createTexture();GL.texMap.set(tex,gt);fresh=true}
     gl.bindTexture(gl.TEXTURE_2D,gt);
-    if(fresh){gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,tex);
+    if(fresh&&!tex._keep&&GL.texW===tex.width&&GL.texH===tex.height){gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,tex)}
+    else if(fresh){gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,tex);if(!tex._keep){GL.texW=tex.width;GL.texH=tex.height}
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);}
-    gl.bufferData(gl.ARRAY_BUFFER,a,gl.DYNAMIC_DRAW);
+    gl.bufferData(gl.ARRAY_BUFFER,a.subarray(0,need),gl.DYNAMIC_DRAW);
     gl.vertexAttribPointer(GL.loc.aPos,4,gl.FLOAT,false,st,0);
     gl.vertexAttribPointer(GL.loc.aUV,2,gl.FLOAT,false,st,16);
     gl.vertexAttribPointer(GL.loc.aL,2,gl.FLOAT,false,st,24);
@@ -1821,9 +1848,18 @@ function solidTex(col){
   const c=document.createElement('canvas');c.width=c.height=4;const x=c.getContext('2d');
   x.fillStyle=col;x.fillRect(0,0,4,4);c._keep=1;GL._solids[col]=c;return c;
 }
+/* the device's front is painted into one reused canvas (a new one every frame churns memory on phones) */
+const OFF3D={cv:null};
+function sharedOff(w,h){
+  w=Math.max(2,Math.round(w));h=Math.max(2,Math.round(h));
+  if(!OFF3D.cv)OFF3D.cv=document.createElement('canvas');
+  const cv3=OFF3D.cv,x=cv3.getContext('2d');
+  if(cv3.width!==w||cv3.height!==h){cv3.width=w;cv3.height=h}else{x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,w,h)}
+  return cv3;
+}
 function drawDevice3D(c,W,H,K,t,sl,d,g,f,cx,cy,staggerAlpha){
   const pad=8,q=Math.max(1,Math.min(3,f*K,4096/(g.W+pad*2),4096/(g.H+pad*2)));
-  const ow=g.W+pad*2,oh=g.H+pad*2,off=canvasOf(ow*q,oh*q);
+  const ow=g.W+pad*2,oh=g.H+pad*2,off=sharedOff(ow*q,oh*q);
   const oc=off.getContext('2d');oc.imageSmoothingQuality='high';oc.scale(q,q);oc.translate(ow/2,oh/2);
   const oldNo=S.noShadow;S.noShadow=1;S._3d=1;
   drawDevice(oc,d,sl,1,q,t);
@@ -3223,6 +3259,7 @@ addEventListener('keydown',e=>{
   if(typing)return;
   if((e.key==='Delete'||e.key==='Backspace')&&S.stkSel>=0){e.preventDefault();stkDelete();return}
   const k=e.key.toLowerCase();
+  if(k==='escape'&&!$('#tour').hidden){endTour();return}
   if(k==='0'){setView(1,0,0);return}
   if(k==='escape'&&LIVESITE.on){stopLive();return}
   if(k==='d'){S.dark=S.dark?0:1;sync();commit()}
@@ -3600,6 +3637,140 @@ async function exportGif(){
 }
 $('#exportGif').onclick=exportGif;
 
+/* MP4: render every frame off-screen and encode with the browser's own WebCodecs, then mux with mp4-muxer (MIT) */
+const MP4={mod:null,busy:false};
+const mp4Lib=()=>MP4.mod||(MP4.mod=import('https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.mjs').catch(e=>{MP4.mod=null;throw e}));
+function drawAtProgress(x,w,h,p){
+  const m=S.vid;m.progress=p;const r=w/h;let lw,lh;
+  if(r>=1){lw=1600;lh=Math.max(1,Math.round(1600/r))}else{lh=1600;lw=Math.max(1,Math.round(1600*r))}
+  drawScene(x,lw,lh,w/lw,p*m.dur*1000);
+}
+async function pickMp4Video(w,h,fps,bitrate){
+  const big=w*h>1920*1088;
+  const tries=[['avc',big?['avc1.640033','avc1.640034']:['avc1.640028','avc1.64002A','avc1.640033']],['vp9',['vp09.00.40.08','vp09.00.50.08']]];
+  for(const[k,list]of tries)for(const codec of list){
+    try{const r=await VideoEncoder.isConfigSupported({codec,width:w,height:h,bitrate,framerate:fps});if(r&&r.supported)return{k,codec}}catch(_){}
+  }
+  return null;
+}
+async function pickMp4Audio(){
+  for(const[k,codec]of[['aac','mp4a.40.2'],['opus','opus']]){
+    try{const r=await AudioEncoder.isConfigSupported({codec,sampleRate:48000,numberOfChannels:2,bitrate:128000});if(r&&r.supported)return{k,codec}}catch(_){}
+  }
+  return null;
+}
+/* the soundtrack and the sticker sounds, mixed offline into one stereo buffer */
+async function mixMp4Audio(dur){
+  const SR=48000,off=new OfflineAudioContext(2,Math.max(1,Math.ceil(dur*SR)),SR);let any=false;
+  if(audioEl&&S.vid.audio&&audioEl.src){
+    try{
+      const buf=await off.decodeAudioData(await (await fetch(audioEl.src)).arrayBuffer());
+      const src=off.createBufferSource(),g=off.createGain();src.buffer=buf;src.loop=true;g.gain.value=(S.vid.audioVol==null?70:S.vid.audioVol)/100;
+      src.connect(g);g.connect(off.destination);src.start(0);any=true;
+    }catch(_){}
+  }
+  if(S.stickers.length&&JG.sound&&JG.vol>0){
+    try{
+      const[aud,foley]=await Promise.all([import(JG_BASE+'/src/audio.js'),import(JG_BASE+'/src/engine/library-foley.mjs')]);
+      for(let i=0;i<S.stickers.length;i++){
+        const st=S.stickers[i],ic=await jgIcon(st.id),cue=aud.renderStereo(ic,st.v);
+        const b=off.createBuffer(2,cue.left.length,foley.soundRate);b.copyToChannel(cue.left,0);b.copyToChannel(cue.right,1);
+        const src=off.createBufferSource(),g=off.createGain();src.buffer=b;g.gain.value=Math.min(1,JG.vol*1.4);src.connect(g);g.connect(off.destination);
+        src.start((.1+.07*i)*dur);any=true;
+      }
+    }catch(_){}
+  }
+  return any?await off.startRendering():null;
+}
+async function exportMp4(){
+  if(MP4.busy)return;
+  if(!window.VideoEncoder||!window.VideoFrame)return say('This browser can’t encode MP4. Use “Record video” instead');
+  MP4.busy=true;
+  const m=S.vid,btn=$('#exportMp4'),ov=$('#renderOverlay'),h3=ov.querySelector('h3'),oldH3=h3.textContent;
+  const keep={a:m.active,p:m.progress};let cancelled=false,failed=null;
+  try{
+    btn.disabled=true;say('Preparing the MP4…');
+    await stkReady();const lib=await mp4Lib();
+    const[w,h]=videoSize(),fps=m.fps,dur=m.dur,N=Math.round(dur*fps),bitrate=Math.round(BITRATE[m.bitrate]*(m.res?2.2:1));
+    const vc=await pickMp4Video(w,h,fps,bitrate);if(!vc){say('This browser can’t encode video at this size. Try FHD or “Record video”');return}
+    const mix=(window.AudioEncoder&&window.AudioData)?await mixMp4Audio(dur):null;
+    const ac=mix?await pickMp4Audio():null;
+    const target=new lib.ArrayBufferTarget();
+    const muxer=new lib.Muxer({target,fastStart:'in-memory',video:{codec:vc.k,width:w,height:h,frameRate:fps},
+      ...(ac?{audio:{codec:ac.k,numberOfChannels:2,sampleRate:48000}}:{})});
+    const venc=new VideoEncoder({output:(c,meta)=>muxer.addVideoChunk(c,meta),error:e=>{failed=e}});
+    venc.configure({codec:vc.codec,width:w,height:h,bitrate,framerate:fps});
+    const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{alpha:false});
+    m.active=1;h3.textContent='Rendering your MP4';
+    $('#rinfo').textContent=w+'×'+h+' · '+fps+' fps · '+dur+' s · '+(vc.k==='avc'?'H.264':'VP9')+(ac?' + '+(ac.k==='aac'?'AAC':'Opus'):'');
+    $('#rbarFill').style.width='0%';$('#rpct').textContent='0%';ov.classList.add('show');$('#rcancel').onclick=()=>{cancelled=true};
+    for(let i=0;i<N&&!cancelled&&!failed;i++){
+      drawAtProgress(x,w,h,i/N);
+      const fr=new VideoFrame(c,{timestamp:Math.round(i*1e6/fps),duration:Math.round(1e6/fps)});
+      venc.encode(fr,{keyFrame:i%(fps*2)===0});fr.close();
+      while(venc.encodeQueueSize>6)await new Promise(r=>setTimeout(r,2));
+      const pc=Math.round((i+1)/N*(ac?90:100));$('#rbarFill').style.width=pc+'%';$('#rpct').textContent=pc+'%';
+      if(i%2===0)await new Promise(r=>setTimeout(r,0));
+    }
+    if(cancelled){try{venc.close()}catch(_){}return say('MP4 cancelled')}
+    await venc.flush();if(failed)throw failed;
+    if(ac){
+      const aenc=new AudioEncoder({output:(c2,meta)=>muxer.addAudioChunk(c2,meta),error:e=>{failed=e}});
+      aenc.configure({codec:ac.codec,sampleRate:48000,numberOfChannels:2,bitrate:128000});
+      const L=mix.getChannelData(0),Rr=mix.getChannelData(1),step=48000;
+      for(let o=0;o<L.length;o+=step){
+        const n=Math.min(step,L.length-o),data=new Float32Array(n*2);data.set(L.subarray(o,o+n),0);data.set(Rr.subarray(o,o+n),n);
+        const ad=new AudioData({format:'f32-planar',sampleRate:48000,numberOfFrames:n,numberOfChannels:2,timestamp:Math.round(o/48000*1e6),data});
+        aenc.encode(ad);ad.close();
+      }
+      await aenc.flush();aenc.close();if(failed)throw failed;
+    }
+    venc.close();muxer.finalize();
+    const blob=new Blob([target.buffer],{type:'video/mp4'}),a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);a.download='suum-video.mp4';a.click();
+    const note=(vc.k!=='avc'?' · VP9 (this browser has no H.264 encoder)':'')+(mix&&!ac?' · no audio (browser can’t encode it)':ac&&ac.k==='opus'?' · Opus audio':'');
+    say('Exported MP4 · '+(blob.size/1048576).toFixed(1)+' MB'+note);
+    return blob;
+  }catch(e){say('Couldn’t make the MP4 — it needs a connection the first time to load the muxer')}
+  finally{m.active=keep.a;m.progress=keep.p;ov.classList.remove('show');h3.textContent=oldH3;btn.disabled=false;MP4.busy=false;render()}
+}
+$('#exportMp4').onclick=exportMp4;
+
+/* ==========================================================================
+   FIRST-RUN GUIDE — three short steps, shown once (and from "Show the guide again")
+   ========================================================================== */
+const TOUR=[
+  {t:'Welcome to ស៊ុម Suum',x:'Turn a screenshot into a polished device mockup, GIF, video or store listing. Everything stays in your browser.',target:null,sample:true},
+  {t:'Add your screenshot',x:'Tap the + button, drop a file on the preview, or paste a link in the Screens tab. Pick a device in the Devices tab first if you like.',
+    target:()=>matchMedia('(max-width:860px)').matches?$('#mAdd'):$('#drop')},
+  {t:'Style it, then export',x:'Use the tabs to change colours, stickers, 3D, motion and more. When you are happy, Export is at the top right.',target:()=>$('#expTop')}
+];
+let tourI=0,tourHl=null;
+function tourSet(i){
+  tourI=i;const st=TOUR[i];
+  if(tourHl){tourHl.classList.remove('tour-hl');tourHl=null}
+  $('#tourStep').textContent=(i+1)+' / '+TOUR.length;
+  $('#tourTitle').textContent=st.t;$('#tourText').textContent=st.x;
+  $('#tourSample').hidden=!st.sample;
+  $('#tourNext').textContent=i===TOUR.length-1?'Done':'Next';
+  const el=st.target&&st.target();if(el){el.classList.add('tour-hl');tourHl=el}
+  $('#tourNext').focus({preventScroll:true});
+}
+function startTour(){$('#tour').hidden=false;tourSet(0)}
+function endTour(){
+  if(tourHl){tourHl.classList.remove('tour-hl');tourHl=null}
+  $('#tour').hidden=true;try{localStorage.setItem('fk-tour','1')}catch(_){}
+}
+function loadSampleScene(){
+  S.slots=preset(1);S.slots[0].dev='i18p';S.n=1;S.sel=0;S.fx={type:1,amount:40};
+  addLottie(lottieSample(),'Sample · pulse');say('Sample scene loaded');
+}
+function maybeTour(){try{if(localStorage.getItem('fk-tour'))return}catch(_){return}startTour()}
+$('#tourNext').onclick=()=>tourI>=TOUR.length-1?endTour():tourSet(tourI+1);
+$('#tourSkip').onclick=endTour;
+$('#tourSample').onclick=()=>{loadSampleScene();tourSet(1)};
+$('#replayTour').onclick=startTour;
+
 /* ==========================================================================
    AUTOSAVE — the scene, its screenshots and stickers survive a reload (IndexedDB, this browser only)
    ========================================================================== */
@@ -3842,6 +4013,11 @@ const KM={
  'Animated GIF':'GIF មានចលនា','Export animated GIF':'នាំចេញ GIF មានចលនា','Loop video (3 s)':'វីដេអូរង្វិលជុំ (៣ វិ)','Particles':'ភាគល្អិត','Amount':'បរិមាណ','Confetti':'ក្រដាសពណ៌','Sparkle':'ផ្កាយភ្លឺ','Snow':'ព្រិល','Bubbles':'ពពុះ',
  'Animated screen':'អេក្រង់មានចលនា','Add Lottie (.json)':'បន្ថែម Lottie (.json)','Try a sample':'សាកល្បងគំរូ','Back':'ត្រឡប់','Elastic':'យឺត','Bounce':'លោត','Expo':'អិចស្ប៉ូ','Small · 480 px':'តូច · 480 px','Medium · 720 px':'មធ្យម · 720 px',
  'Save project file':'រក្សាទុកឯកសារគម្រោង','Open project file':'បើកឯកសារគម្រោង','Store set':'ឈុតរូបថតហាង','Slides from my screenshots':'ស្លាយពីរូបថតរបស់ខ្ញុំ','Clear slides':'សម្អាតស្លាយ',
+ 'Export MP4 (frame by frame)':'នាំចេញ MP4 (ម្តងមួយស៊ុម)',
+ 'Welcome to ស៊ុម Suum':'សូមស្វាគមន៍មកកាន់ ស៊ុម Suum','Turn a screenshot into a polished device mockup, GIF, video or store listing. Everything stays in your browser.':'បម្លែងរូបថតអេក្រង់ទៅជាម៉ូកអាប់ឧបករណ៍ GIF វីដេអូ ឬរូបថតសម្រាប់ហាងកម្មវិធី។ អ្វីៗទាំងអស់នៅក្នុងកម្មវិធីរុករករបស់អ្នក។',
+ 'Add your screenshot':'បន្ថែមរូបថតអេក្រង់របស់អ្នក','Tap the + button, drop a file on the preview, or paste a link in the Screens tab. Pick a device in the Devices tab first if you like.':'ចុចប៊ូតុង + ទម្លាក់ឯកសារលើផ្ទាំងមើល ឬបិទភ្ជាប់តំណក្នុងផ្ទាំងអេក្រង់។ អ្នកអាចជ្រើសឧបករណ៍ក្នុងផ្ទាំងឧបករណ៍ជាមុន។',
+ 'Style it, then export':'តុបតែង រួចនាំចេញ','Use the tabs to change colours, stickers, 3D, motion and more. When you are happy, Export is at the top right.':'ប្រើផ្ទាំងដើម្បីប្តូរពណ៌ ស្ទីកគ័រ 3D ចលនា និងច្រើនទៀត។ ពេលពេញចិត្ត ចុចនាំចេញនៅខាងលើស្តាំ។',
+ 'Skip':'រំលង','Next':'បន្ទាប់','Done':'រួចរាល់','Try a sample scene':'សាកល្បងឈុតគំរូ','Show the guide again':'បង្ហាញការណែនាំម្តងទៀត','Sample scene loaded':'បានផ្ទុកឈុតគំរូ',
  'Device applied':'បានអនុវត្តឧបករណ៍','layout':'ប្លង់','nudge':'រុញ','focus':'មើលពេញ','undo':'មិនធ្វើវិញ','Finish applied to all devices':'បានអនុវត្តពណ៌ទៅគ្រប់ឧបករណ៍','Auto-styled from screenshot colours':'បានរចនាស្វ័យប្រវត្តិតាមពណ៌រូបថត'
 };
 const KM_GROUP={'Phones':'ទូរស័ព្ទ','Foldables':'ទូរស័ព្ទបត់','Tablets':'ថេប្លេត','Computers':'កុំព្យូទ័រ','Wearables':'ឧបករណ៍ពាក់','Web':'គេហទំព័រ'};
@@ -3932,7 +4108,7 @@ try{const q=new URLSearchParams(location.search),shared=[q.get('url'),q.get('tex
 /* offline support: cache the app shell (needs http/https, not file://) */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 let hashScene=false;try{const hm=location.hash.match(/s=(.+)/);if(hm){hashScene=true;restoreState(decodeURIComponent(escape(atob(hm[1]))))}}catch(_){}
-(hashScene?Promise.resolve(false):autoRestore()).finally(()=>{AUTO.ready=true});
+(hashScene?Promise.resolve(false):autoRestore()).catch(()=>false).then(restored=>{AUTO.ready=true;if(!restored&&!hashScene)maybeTour()});
 </script>
 </body>
 </html>

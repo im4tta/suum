@@ -11,6 +11,7 @@ for (const f of fs.readdirSync(__dirname).filter(f => f.endsWith('.spec.js')).so
   const server = await H.serve();
   const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required',
     '--use-fake-ui-for-media-stream', '--auto-accept-this-tab-capture'] });
+  process.on('unhandledRejection', e => console.log('  (unhandled) ' + String(e && e.message || e).split('\n')[0]));
   let pass = 0, fail = 0;
   for (const t of H.tests.filter(t => t.name.includes(filter))) {
     const ctx = { url: server.url, browser, pages: [] };
