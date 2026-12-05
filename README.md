@@ -62,6 +62,11 @@ Drop a screenshot onto the stage (or paste with `Ctrl/⌘ + V`), pick a device, 
 - **Lottie screens** — drop any Lottie `.json` onto a device as its animated screen; it plays in the preview, video and GIF. Powered by [lottie-web](https://github.com/airbnb/lottie-web) (MIT). Try the built-in sample to see it.
 - **Particles** — confetti, sparkle, snow or bubbles over the scene. Every particle is a pure function of time, so they scrub, loop and export identically.
 - **More easing** — smooth, linear, back, elastic, bounce and expo curves for camera motion.
+- **MP4 export** — renders every frame itself (smooth on any device) and encodes with the browser's own H.264 encoder through WebCodecs, muxed with [mp4-muxer](https://github.com/Vanilagy/mp4-muxer) (MIT). The soundtrack and sticker sounds are mixed into AAC audio where the browser can encode it (Opus otherwise).
+- **Project files** — save everything in a scene (screenshots, stickers, Lottie, settings) into one `.suum` file and open it later or on another device; dropping one on the preview opens it.
+- **Store sets** — turn your screenshots into slides, each with its own headline, and export a folder per store size in one ZIP.
+- **First-run guide** — three short steps the first time you visit, with a sample scene. "Show the guide again" replays it.
+- **Phone safe areas** — the top bar and bottom nav stay clear of the notch and the home-indicator bar.
 - **Universal flipping** — every device rotates to landscape with the `L` key. Cameras, notches and crowns stay in the correct relative place.
 - **3D View** — rotate any device to any yaw, pitch and roll with sliders, presets or direct drag (Shift to roll, Alt to move). The screen art stays flat and undistorted by default; perspective is optional. Rotate past 90° to see a spec-based back — iPhone square camera island, Samsung vertical lens stack, Pixel camera bar, Xiaomi circular island, watch sensors and laptop lids — drawn from real hardware layouts, with no fake frame around the device.
 - **1–4 device compositions** with direct manipulation: tap to select, drag to move, pinch to scale, twist to rotate.
@@ -129,3 +134,18 @@ suum/
 ## License
 
 [MIT](LICENSE) © 2026 im4tta (Meta TMeta). See `LICENSE` for details.
+
+## Development
+
+The app is one file, `index.html`, with no build step. The tests drive it in a real Chromium:
+
+```bash
+npm install
+npx playwright install chromium
+npm test                  # everything
+node tests/run.js GIF     # only tests whose name contains "GIF"
+```
+
+The tests serve the pinned CDN packages (`gifenc`, `lottie-web`, `jiggicons`, `mp4-muxer`) from `node_modules`, so they do not need a network. They run on every push and pull request (`.github/workflows/test.yml`). `ffprobe` (from ffmpeg) is used to check the MP4 when it is installed.
+
+Other files in `docs/`: a Khmer wording review sheet (`khmer-review.md`, regenerate with `node docs/make-khmer-table.js`) and a check-on-your-phone list (`phone-checklist.md`).

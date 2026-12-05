@@ -10,3 +10,5 @@ desktop.ini
 *.log
 *.tmp
 node_modules/
+node_modules/
+tests/out/
