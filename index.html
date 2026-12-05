@@ -347,6 +347,7 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
 .fab{display:none;position:absolute;right:10px;bottom:10px;z-index:6;width:46px;height:46px;border-radius:50%;border:0;color:#fff;place-items:center;background:linear-gradient(145deg,var(--accent),var(--accent2));box-shadow:0 10px 24px -8px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.35)}
 .fab svg{width:22px;height:22px}.fab:active{transform:scale(.94)}
 .panel-left .rtabs{padding-right:10px}.panel-left .rtabs button{padding:8px 8px}
+.slide-row{display:flex;align-items:center;gap:7px;margin-bottom:6px}.slide-row img{width:30px;height:40px;object-fit:cover;border-radius:6px;border:1px solid var(--line);background:var(--bg2);flex:none}.slide-row .vinput{margin:0;flex:1;min-width:0}.slide-row .tiny-btn{flex:none}
 .stk-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:12px}
 .stk{aspect-ratio:1;display:grid;place-items:center;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--c,var(--accent));transition:.15s}
 .stk:hover,.stk:focus-visible{border-color:var(--accent);background:var(--accent-soft);transform:translateY(-1px)}
@@ -668,6 +669,8 @@ body.focus .stage-hint{opacity:.6}
 
         <div class="s-head" style="margin-top:18px"><div class="s-title">Saved scenes</div><div style="display:flex;gap:5px"><button class="tiny-btn" id="newScene" type="button" title="Clear the autosaved scene and start blank">New scene</button><button class="tiny-btn" id="saveScene">Save current</button></div></div>
         <div id="sceneList"></div>
+        <div class="grid2" style="margin-top:7px"><button class="tiny-btn" id="saveProject" type="button" title="Download everything in this scene as one file">Save project file</button><button class="tiny-btn" id="openProject" type="button">Open project file</button></div>
+        <input type="file" id="projectFile" accept=".suum,application/json" hidden>
         <div class="grid2" style="margin-top:7px"><button class="tiny-btn" id="shareScene">Copy share link</button><button class="tiny-btn" id="zipAll">ZIP all images</button></div>
         <button class="tiny-btn" id="installApp" style="width:100%;margin-top:6px">Install app / share into Suum</button>
 
@@ -766,6 +769,10 @@ body.focus .stage-hint{opacity:.6}
         <div class="seg" id="storePos" role="group" aria-label="Headline position"></div>
         <div class="vidlabels" style="margin-top:12px">Sizes to export</div>
         <div class="chips" id="storeSizes"></div>
+        <div class="s-head" style="margin-top:16px"><div class="s-title">Store set</div><span class="s-count" id="slideCount">0</span></div>
+        <div id="slideList"></div>
+        <div class="grid2"><button class="tiny-btn" id="slidesFromShots" type="button">Slides from my screenshots</button><button class="tiny-btn" id="slidesClear" type="button">Clear slides</button></div>
+        <p class="note">With slides, the ZIP has a folder for each size and one image per slide, each with its own headline.</p>
         <button class="btn-ghost" id="storeZip" type="button" style="width:100%;margin-top:10px">Export sizes (ZIP)</button>
         <p class="note">Renders the scene once per selected size with your headline, ready for store listings. Check each store’s current requirements before uploading.</p>
 
@@ -1059,7 +1066,7 @@ const S={
   slots:preset(1), n:1, sel:0, ratio:1, fit:0, dark:0, shadow:40,
   a:BGS[0][0], b:BGS[0][1], bg:0, tr:0, fmt:'png', k:2,
   liveOn:true, images:[], armed:null, boxes:[],
-  store:{on:0,title:'Your idea, framed.',sub:'',pos:0,sizes:[0,3,4]},
+  store:{on:0,title:'Your idea, framed.',sub:'',pos:0,sizes:[0,3,4],slides:[]},
   fx:{type:0,amount:60}, lotties:[],
   notes:[], noteSel:-1, stickers:[], stkSel:-1, imgTool:null, toolColor:'#FF5C35',
   d3:{on:0,depth:0,mode:'yaw'},
@@ -1991,7 +1998,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()})
 function say(msg){const el=$('#toast');el.textContent=msg;el.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('show'),Math.min(5000,Math.max(2200,1400+String(msg).length*32)))}
 
 let hist=[],histI=[],hi=-1;
-function snap(){return JSON.stringify({fx:{...S.fx},notes:S.notes.map(n=>({...n})),store:{...S.store,sizes:[...S.store.sizes]},stickers:S.stickers.map(s=>({...s})),stkSel:S.stkSel,target:S.target||null,slots:S.slots,n:S.n,sel:S.sel,ratio:S.ratio,fit:S.fit,dark:S.dark,shadow:S.shadow,a:S.a,b:S.b,bg:S.bg,tr:S.tr,fmt:S.fmt,k:S.k})}
+function snap(){return JSON.stringify({fx:{...S.fx},notes:S.notes.map(n=>({...n})),store:storeCopy(),stickers:S.stickers.map(s=>({...s})),stkSel:S.stkSel,target:S.target||null,slots:S.slots,n:S.n,sel:S.sel,ratio:S.ratio,fit:S.fit,dark:S.dark,shadow:S.shadow,a:S.a,b:S.b,bg:S.bg,tr:S.tr,fmt:S.fmt,k:S.k})}
 function commit(){hist=hist.slice(0,hi+1);histI=histI.slice(0,hi+1);hist.push(snap());histI.push(S.images.slice());hi=hist.length-1;histUI();autoSoon()}
 function restore(str){const o=JSON.parse(str);Object.assign(S,o);sync();render()}
 function undo(){if(hi>0){hi--;if(histI[hi])S.images=histI[hi].slice();restore(hist[hi]);histUI();say('Undone')}}
@@ -2121,7 +2128,8 @@ function renderShots(){
   $('#shotHint').style.display=S.images.length?'none':'block';
 }
 function addImages(files){
-  [...files].filter(f=>f.type.startsWith('image/')).forEach(f=>{
+  files=[...files];files.filter(f=>/\.suum$/i.test(f.name)).forEach(f=>openProject(f));
+  files.filter(f=>f.type.startsWith('image/')).forEach(f=>{
     const url=URL.createObjectURL(f),im=new Image();
     im.onload=()=>{S.images.push({url,img:im,name:f.name});
       const idx=S.images.length-1;
@@ -2132,6 +2140,7 @@ function addImages(files){
 }
 function removeShot(i){
   S.images.splice(i,1);
+  S.store.slides=(S.store.slides||[]).filter(s=>s.img!==i).map(s=>({...s,img:s.img>i?s.img-1:s.img}));
   S.slots.forEach(s=>{if(s.img===i)s.img=null;else if(s.img>i)s.img--});
   if(S.armed===i)S.armed=null;else if(S.armed>i)S.armed--;
   renderShots();sync();commit();say('Screenshot removed');
@@ -2328,7 +2337,7 @@ $('#shotUrlLive').onclick=()=>startLive($('#shotUrl').value);
 $('#shotKey').value=shotKey();
 $('#shotKey').onchange=e=>{try{const v=e.target.value.trim();v?localStorage.setItem('fk.mlkey',v):localStorage.removeItem('fk.mlkey')}catch(_){}SHOT_CACHE.clear();say(e.target.value.trim()?'API key saved in this browser':'API key removed')};
 $('#urlForm').onsubmit=e=>{e.preventDefault();captureUrl($('#shotUrl').value)};
-$('#shotClear').onclick=()=>{S.images=[];S.slots.forEach(s=>s.img=null);S.armed=null;renderShots();sync();commit();say('All screenshots cleared')};
+$('#shotClear').onclick=()=>{S.images=[];S.store.slides=[];S.slots.forEach(s=>s.img=null);S.armed=null;renderShots();sync();commit();say('All screenshots cleared')};
 
 const drop=$('#drop');
 drop.onclick=()=>$('#file').click();
@@ -2646,13 +2655,13 @@ const TEMPLATES=[
 /* scene state / save / load / share */
 function sceneState(){return JSON.stringify({
   slots:S.slots.map(s=>({...s})),n:S.n,sel:S.sel,ratio:S.ratio,fit:S.fit,dark:S.dark,land:S.land,shadow:S.shadow,
-  a:S.a,b:S.b,bg:S.bg,tr:S.tr,fmt:S.fmt,k:S.k,target:S.target||null,notes:S.notes,stickers:S.stickers.map(s=>({...s})),store:{...S.store,sizes:[...S.store.sizes]},fx:{...S.fx},keys:S.keys,captions:S.captions,d3:{...S.d3},
+  a:S.a,b:S.b,bg:S.bg,tr:S.tr,fmt:S.fmt,k:S.k,target:S.target||null,notes:S.notes,stickers:S.stickers.map(s=>({...s})),store:storeCopy(),fx:{...S.fx},keys:S.keys,captions:S.captions,d3:{...S.d3},
   vid:{...S.vid,active:0,playing:0,progress:0,playhead:0,t0:0,audio:null},
   bgMedia:{...S.bgMedia,url:S.bgMedia.url},images:S.images.map(i=>({url:i.url,name:i.name}))
 })}
 function restoreState(str){
   const o=JSON.parse(str),imgs=o.images||[];delete o.images;
-  if(!o.stickers)o.stickers=[];o.stkSel=-1;if(!o.store)o.store={on:0,title:'Your idea, framed.',sub:'',pos:0,sizes:[0,3,4]};if(!o.fx)o.fx={type:0,amount:60};
+  if(!o.stickers)o.stickers=[];o.stkSel=-1;if(!o.store)o.store={on:0,title:'Your idea, framed.',sub:'',pos:0,sizes:[0,3,4],slides:[]};if(!o.store.slides)o.store.slides=[];if(!o.fx)o.fx={type:0,amount:60};
   if(!keepLot)(o.slots||[]).forEach(s=>{s.lot=null});keepLot=false;
   Object.assign(S,o);S.images=[];stkFix();
   return Promise.all(imgs.map(i=>new Promise(r=>{
@@ -3140,7 +3149,7 @@ function resetAll(){
   Object.assign(S,{slots:preset(1),n:1,sel:0,armed:null,stickers:[],stkSel:-1,notes:[],noteSel:-1,target:null,ratio:1,land:0,fit:0,dark:0,shadow:40,
     bg:0,a:BGS[0][0],b:BGS[0][1],tr:0,keys:[],captions:[],imgTool:null,customFrame:null,
     d3:{on:0,depth:0,mode:'yaw'},bgMedia:{type:'none',url:'',blur:0,tilt:0,reflect:0},
-    store:{on:0,title:'Your idea, framed.',sub:'',pos:0,sizes:[0,3,4]}});
+    store:{on:0,title:'Your idea, framed.',sub:'',pos:0,sizes:[0,3,4],slides:[]}});
   S.images=[];S.fx={type:0,amount:60};STK_RT.clear();setView(1,0,0);
   S.vid.active=0;S.vid.playing=0;S.vid.playhead=0;
   sync();commit();say('Scene reset — Undo brings it back');
@@ -3626,6 +3635,37 @@ addEventListener('pagehide',()=>autoSave());
 $('#newScene').onclick=async()=>{AUTO.ready=false;clearTimeout(AUTO.timer);try{await idbDel('scene')}catch(_){}location.href=location.pathname};
 
 /* ==========================================================================
+   PROJECT FILE — everything in the scene in one .suum file (screenshots, stickers, Lottie, settings)
+   ========================================================================== */
+const blobToB64=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(b)});
+const b64ToBlob=(b64,type)=>{const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:type||'image/png'})};
+async function exportProject(){
+  try{
+    const st=JSON.parse(sceneState()),imgs=[];
+    for(const im of st.images){const b=await (await fetch(im.url)).blob();imgs.push({name:im.name,type:b.type||'image/png',data:await blobToB64(b)})}
+    st.images=imgs.map(i=>({name:i.name}));st.bgMedia={...st.bgMedia,type:'none',url:''};st.vid={...st.vid,active:0,playing:0};
+    const proj={format:'suum-project',v:1,saved:new Date().toISOString(),state:st,images:imgs,lotties:S.lotties.map(l=>({name:l.name,json:l.json}))};
+    const blob=new Blob([JSON.stringify(proj)],{type:'application/json'}),a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);a.download='suum-project.suum';a.click();
+    say('Saved suum-project.suum · '+(blob.size/1048576).toFixed(1)+' MB');
+  }catch(e){say('Couldn’t save the project file')}
+}
+async function openProject(file){
+  try{
+    const proj=JSON.parse(await file.text());
+    if(!proj||proj.format!=='suum-project'||!proj.state)throw new Error('format');
+    const st=proj.state;
+    st.images=(proj.images||[]).map(i=>({url:URL.createObjectURL(b64ToBlob(i.data,i.type)),name:i.name}));
+    S.lotties=proj.lotties||[];keepLot=true;
+    await restoreState(JSON.stringify(st));S.vid.active=0;S.vid.playing=0;stkFix();sync();commit();
+    say('Opened '+file.name);
+  }catch(e){say('That isn’t a Suum project file')}
+}
+$('#saveProject').onclick=exportProject;
+$('#openProject').onclick=()=>$('#projectFile').click();
+$('#projectFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)openProject(f)};
+
+/* ==========================================================================
    STORE SCREENSHOTS — a headline above the device, exported at every store size at once
    ========================================================================== */
 function storeArea(W,H){
@@ -3662,26 +3702,53 @@ function drawStoreText(c,W,H){
   if(subLines.length){y+=fs*.28;c.globalAlpha=.72;c.font='500 '+subFs+'px '+fam;subLines.forEach(l=>{c.fillText(l,tx,y);y+=subFs*1.3})}
   c.restore();
 }
+const storeCopy=()=>({...S.store,sizes:[...S.store.sizes],slides:(S.store.slides||[]).map(s=>({...s}))});
+const slug=t=>String(t).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'slide';
 async function storeZip(){
   const picks=S.store.sizes.filter(i=>SIZES[i]);
   if(!picks.length)return say('Pick at least one size');
-  if(!S.store.title.trim())say('Tip: add a headline to make these store-ready');
+  const slides=(S.store.slides||[]).filter(sl=>S.images[sl.img]);
+  const jobs=slides.length?slides:[null];
+  if(!slides.length&&!S.store.title.trim())say('Tip: add a headline to make these store-ready');
   const btn=$('#storeZip');btn.disabled=true;
-  const keep={target:S.target,on:S.store.on},files=[];
-  const ext={png:'png',jpg:'jpg',webp:'webp'}[S.fmt];
+  const keep={target:S.target,on:S.store.on,title:S.store.title,sub:S.store.sub,imgs:S.slots.map(x=>x.img)},files=[];
+  const ext={png:'png',jpg:'jpg',webp:'webp'}[S.fmt],total=picks.length*jobs.length;let n=0;
   try{
     S.store.on=1;
-    for(let n=0;n<picks.length;n++){
-      const z=SIZES[picks[n]];say('Rendering '+(n+1)+'/'+picks.length+' · '+z[0]);
-      S.target=[z[1],z[2]];
-      const bl=await blobOf();if(!bl)continue;
-      files.push({name:'suum-'+z[0].toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'-'+z[1]+'x'+z[2]+'.'+ext,data:new Uint8Array(await bl.arrayBuffer())});
+    for(const pk of picks){
+      const z=SIZES[pk],dir=slug(z[0])+'-'+z[1]+'x'+z[2];S.target=[z[1],z[2]];
+      for(let j=0;j<jobs.length;j++){
+        const job=jobs[j];say('Rendering '+(++n)+'/'+total+' · '+z[0]);
+        if(job){S.store.title=job.title;S.store.sub=job.sub||'';S.slots.forEach(x=>{if(!x.hidden)x.img=job.img})}
+        const bl=await blobOf();if(!bl)continue;
+        const name=job?'suum-store/'+dir+'/'+String(j+1).padStart(2,'0')+'-'+slug(job.title)+'.'+ext:'suum-'+dir+'.'+ext;
+        files.push({name,data:new Uint8Array(await bl.arrayBuffer())});
+      }
     }
-  }finally{S.target=keep.target;S.store.on=keep.on;btn.disabled=false;sync()}
+  }finally{S.target=keep.target;S.store.on=keep.on;S.store.title=keep.title;S.store.sub=keep.sub;S.slots.forEach((x,k)=>{x.img=keep.imgs[k]});btn.disabled=false;sync()}
   if(!files.length)return say('Nothing rendered — try a smaller size');
   const zip=makeZIP(files),a=document.createElement('a');a.href=URL.createObjectURL(zip);a.download='suum-store-screenshots.zip';a.click();
-  say('Exported '+files.length+' store size'+(files.length>1?'s':'')+' as a ZIP');
+  say('Exported '+files.length+' image'+(files.length>1?'s':'')+' as a ZIP');
 }
+function renderSlides(){
+  const box=$('#slideList');if(!box)return;box.innerHTML='';
+  (S.store.slides||[]).forEach((sl,i)=>{
+    const im=S.images[sl.img],row=document.createElement('div');row.className='slide-row';
+    row.innerHTML='<img alt="" src="'+(im?im.url:'')+'"><input class="vinput" aria-label="Slide '+(i+1)+' headline" placeholder="Headline"><button class="tiny-btn" type="button" aria-label="Remove slide">✕</button>';
+    const inp=row.querySelector('input');inp.value=sl.title;
+    inp.oninput=()=>{sl.title=inp.value;S.store.title=inp.value;render()};inp.onchange=commit;
+    inp.onfocus=()=>{S.slots.forEach(x=>{if(!x.hidden)x.img=sl.img});S.store.title=sl.title;S.store.sub=sl.sub||'';sync()};
+    row.querySelector('button').onclick=()=>{S.store.slides.splice(i,1);sync();commit()};
+    box.append(row);
+  });
+  $('#slideCount').textContent=(S.store.slides||[]).length;
+}
+$('#slidesFromShots').onclick=()=>{
+  if(!S.images.length)return say('Add screenshots first');
+  S.store.slides=S.images.map((im,i)=>({img:i,title:i===0?S.store.title:'Headline '+(i+1),sub:''}));
+  sync();commit();say(S.images.length+' slides ready — edit each headline');
+};
+$('#slidesClear').onclick=()=>{S.store.slides=[];sync();commit()};
 (function(){
   const box=$('#storeSizes');box.innerHTML='';
   SIZES.forEach((z,i)=>{const b=document.createElement('button');b.type='button';b.className='chip';b.dataset.i=i;
@@ -3700,6 +3767,7 @@ function storeSync(){
   if($('#storeSub')!==document.activeElement)$('#storeSub').value=st.sub;
   $$('#storePos button').forEach((b,i)=>b.setAttribute('aria-pressed',i===st.pos?'true':'false'));
   $$('#storeSizes .chip').forEach(b=>b.setAttribute('aria-pressed',st.sizes.includes(+b.dataset.i)?'true':'false'));
+  renderSlides();
   $('#storeZip').textContent='Export '+st.sizes.length+' size'+(st.sizes.length===1?'':'s')+' (ZIP)';
 }
 
@@ -3773,6 +3841,7 @@ const KM={
  'Reset scene — tap twice':'កំណត់ឈុតឡើងវិញ — ចុចពីរដង','Reset scene':'កំណត់ឈុតឡើងវិញ','Tap again to reset everything':'ចុចម្តងទៀតដើម្បីកំណត់ទាំងអស់ឡើងវិញ','Scene reset — Undo brings it back':'បានកំណត់ឈុតឡើងវិញ — ចុច មិនធ្វើវិញ ដើម្បីយកត្រឡប់មកវិញ',
  'Animated GIF':'GIF មានចលនា','Export animated GIF':'នាំចេញ GIF មានចលនា','Loop video (3 s)':'វីដេអូរង្វិលជុំ (៣ វិ)','Particles':'ភាគល្អិត','Amount':'បរិមាណ','Confetti':'ក្រដាសពណ៌','Sparkle':'ផ្កាយភ្លឺ','Snow':'ព្រិល','Bubbles':'ពពុះ',
  'Animated screen':'អេក្រង់មានចលនា','Add Lottie (.json)':'បន្ថែម Lottie (.json)','Try a sample':'សាកល្បងគំរូ','Back':'ត្រឡប់','Elastic':'យឺត','Bounce':'លោត','Expo':'អិចស្ប៉ូ','Small · 480 px':'តូច · 480 px','Medium · 720 px':'មធ្យម · 720 px',
+ 'Save project file':'រក្សាទុកឯកសារគម្រោង','Open project file':'បើកឯកសារគម្រោង','Store set':'ឈុតរូបថតហាង','Slides from my screenshots':'ស្លាយពីរូបថតរបស់ខ្ញុំ','Clear slides':'សម្អាតស្លាយ',
  'Device applied':'បានអនុវត្តឧបករណ៍','layout':'ប្លង់','nudge':'រុញ','focus':'មើលពេញ','undo':'មិនធ្វើវិញ','Finish applied to all devices':'បានអនុវត្តពណ៌ទៅគ្រប់ឧបករណ៍','Auto-styled from screenshot colours':'បានរចនាស្វ័យប្រវត្តិតាមពណ៌រូបថត'
 };
 const KM_GROUP={'Phones':'ទូរស័ព្ទ','Foldables':'ទូរស័ព្ទបត់','Tablets':'ថេប្លេត','Computers':'កុំព្យូទ័រ','Wearables':'ឧបករណ៍ពាក់','Web':'គេហទំព័រ'};
