@@ -1,6 +1,8 @@
 /* Suum service worker — offline app shell + share target for images and links */
-const VERSION = 'suum-v2';
-const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'favicon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
+const VERSION = 'suum-v3';
+/* the app shell: the page, its stylesheet and scripts (same order as in index.html), icons */
+const CODE = ['css/app.css', 'js/data.js', 'js/state.js', 'js/engine.js', 'js/render.js', 'js/ui.js', 'js/canvas.js', 'js/smart.js', 'js/video.js', 'js/stickers.js', 'js/motion.js', 'js/storyboard.js', 'js/project.js', 'js/store.js', 'js/a11y.js', 'js/i18n.js', 'js/boot.js'];
+const SHELL = ['./', 'index.html', ...CODE, 'manifest.webmanifest', 'favicon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 const SHARE = 'suum-share';
 
 self.addEventListener('install', e => {
@@ -54,7 +56,18 @@ self.addEventListener('fetch', e => {
     return;
   }
 
-  /* Our own files and Google Fonts: serve cached, refresh in the background */
+  /* Our own code: network first, so a new page never runs with old scripts; the cached copy when offline */
+  if (url.origin === self.location.origin && /\.(js|css)$/.test(url.pathname) && !url.pathname.endsWith('/sw.js')) {
+    e.respondWith(
+      fetch(req).then(res => {
+        if (res && res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); }
+        return res;
+      }).catch(() => caches.match(req, { ignoreSearch: true }))
+    );
+    return;
+  }
+
+  /* Other files of ours, Google Fonts and the pinned CDN libraries: serve cached, refresh in the background */
   const fonts = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.jsdelivr.net'].includes(url.hostname);
   if (url.origin === self.location.origin || fonts) {
     e.respondWith(

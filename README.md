@@ -17,7 +17,7 @@
 
 Suum turns a screenshot into a polished product scene. Pick from 54 real devices, compose up to four of them, drop in screenshots or use animated live screens, then export a high-resolution image or a fully directed video — without uploading anything anywhere.
 
-Everything is one self-contained HTML file. No build step, no dependencies, no server.
+Plain HTML, CSS and JavaScript files. No build step, no dependencies, no server.
 
 **Live demo:** <https://im4tta.github.io/suum/>
 
@@ -65,6 +65,12 @@ Drop a screenshot onto the stage (or paste with `Ctrl/⌘ + V`), pick a device, 
 - **MP4 export** — renders every frame itself (smooth on any device) and encodes with the browser's own H.264 encoder through WebCodecs, muxed with [mp4-muxer](https://github.com/Vanilagy/mp4-muxer) (MIT). The soundtrack and sticker sounds are mixed into AAC audio where the browser can encode it (Opus otherwise).
 - **Project files** — save everything in a scene (screenshots, stickers, Lottie, settings) into one `.suum` file and open it later or on another device; dropping one on the preview opens it.
 - **Store sets** — turn your screenshots into slides, each with its own headline, and export a folder per store size in one ZIP.
+- **Screen recordings on the device** — add a phone or desktop recording (MP4, MOV or WebM) or drop it on the preview, and it plays inside the selected device. In the Video Studio, MP4 and GIF it follows the timeline frame by frame, so the recording and the motion line up exactly. Saved in autosave and project files.
+- **Callouts you can edit** — text labels, arrows, numbered badges (1, 2, 3…), highlight boxes, a spotlight that dims everything else, and a real blur for hiding private details. Drag on the scene to draw one; tap to select, drag to move, drag its dots to reshape, and edit its text, size and colour in the panel. Undo works for every change.
+- **Store sets in several languages** — add languages (Khmer, French, Japanese, Arabic and more) and type each one's headline, subtitle and slide headlines. Empty fields use the base language. Arabic and Hebrew are drawn right to left. The ZIP gets a folder per language, then per size. "Edit all headlines at once" gives one line per headline, for pasting a translator's work.
+- **Template gallery** — 16 templates for store listings, social posts and video, each shown as a live preview with your own screenshots. Store and social templates set the exact export size. Your screens move onto the template's devices.
+- **Storyboard** — build one video from several shots. Each shot keeps its own devices, screens, colours, callouts, stickers, motion and length; join them with a cut, fade, slide, zoom or wipe. Play it on the stage, then export it as MP4 or GIF.
+- **Accessible** — the stage works from the keyboard (see below), the preview describes the scene to screen readers, every control has a name, text meets WCAG AA contrast in both themes, and dialogs take and return focus.
 - **First-run guide** — three short steps the first time you visit, with a sample scene. "Show the guide again" replays it.
 - **Phone safe areas** — the top bar and bottom nav stay clear of the notch and the home-indicator bar.
 - **Universal flipping** — every device rotates to landscape with the `L` key. Cameras, notches and crowns stay in the correct relative place.
@@ -78,14 +84,14 @@ Drop a screenshot onto the stage (or paste with `Ctrl/⌘ + V`), pick a device, 
 - **Auto-style** — samples a screenshot's colours to set the backdrop and nearest device finish.
 - **Auto-compose** — reads the screenshot's aspect ratio and picks the right device and canvas ratio.
 - **Cut out** and **Upscale 2×** — local image processing, no uploads.
-- **Caption suggestions**, **six scene templates**, **saved scenes** with thumbnails, shareable URL links, and ZIP export.
+- **Caption suggestions**, the **template gallery**, **saved scenes** with thumbnails, shareable URL links, and ZIP export.
 - **Brand kit** — saved brand font (including Khmer), logo text and colours.
 
 ### Canvas
 - Image or video backdrops with blur, perspective tilt and reflection.
 - Custom transparent bezel uploads.
 - Per-device screen zoom and pan (crop).
-- Text, arrow, highlight and blur annotations.
+- Editable callouts: text labels, arrows, numbered badges, highlight, spotlight and blur.
 
 ### Video Studio
 - **FHD (1920×1080)** and **4K (3840×2160)**, landscape or portrait, 3/5/10 s, 30/60 fps.
@@ -117,6 +123,12 @@ Drop a screenshot onto the stage (or paste with `Ctrl/⌘ + V`), pick a device, 
 | `⌘/Ctrl + Z` / `⇧⌘/Ctrl + Z` | Undo / redo |
 | `⌘/Ctrl + V` | Paste screenshot from clipboard |
 | Arrow keys | Nudge selected device |
+| `Tab` to the stage, then arrows | Move the selected device, callout or sticker (`Shift` moves further) |
+| `+` / `-` on the stage | Resize the selection |
+| `[` / `]` on the stage | Rotate the selection |
+| `N` / `Shift + N` on the stage | Select the next / previous device |
+| `Delete` | Remove the selected callout or sticker |
+| `Esc` | Clear the selection or the active callout tool |
 
 ## Privacy
 
@@ -126,9 +138,30 @@ Everything runs locally in the browser. Screenshots, audio and scenes never leav
 
 ```
 suum/
-├── index.html   # the entire application — markup, styles and engine
-├── README.md    # this file
-└── LICENSE      # MIT
+├── index.html         # the page: markup only, then the scripts below in order
+├── css/app.css        # all styles
+├── js/                # plain scripts sharing one global scope (no build, no modules)
+│   ├── data.js        # devices and finishes
+│   ├── state.js       # scene state, presets, export sizes
+│   ├── engine.js      # drawing: frames, screens, 3D (WebGL), the scene
+│   ├── render.js      # render loop, pop-ups, undo / redo
+│   ├── ui.js          # panels, sync(), image export, theme, shortcuts
+│   ├── canvas.js      # backdrops, cropping, callouts, stage pointer input
+│   ├── smart.js       # smart tools, templates, saved scenes, layers
+│   ├── video.js       # recording, keyframes, captions, Video Studio
+│   ├── stickers.js    # emoji stickers with sound
+│   ├── motion.js      # easing, particles, Lottie, screen recordings, GIF / MP4
+│   ├── storyboard.js  # multi-shot video
+│   ├── project.js     # first-run guide, autosave, .suum files
+│   ├── store.js       # store screenshots, sets and languages
+│   ├── a11y.js        # keyboard stage, scene description, dialog focus
+│   ├── i18n.js        # English / Khmer
+│   └── boot.js        # start-up
+├── sw.js              # offline cache (lists every file above) and share target
+├── tests/             # browser tests
+├── docs/              # Khmer review sheet, phone checklist
+├── README.md
+└── LICENSE            # MIT
 ```
 
 ## License
@@ -137,7 +170,7 @@ suum/
 
 ## Development
 
-The app is one file, `index.html`, with no build step. The tests drive it in a real Chromium:
+There is no build step: `index.html` loads `css/app.css` and the scripts in `js/` in order, and they share one global scope. When you add a script, add it to `index.html` and to `CODE` in `sw.js` (a test checks both). The tests drive the app in a real Chromium:
 
 ```bash
 npm install
