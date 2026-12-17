@@ -357,6 +357,14 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
 .tpl-pic{display:flex;align-items:center;justify-content:center;height:112px;border-radius:8px;background:var(--bg2);overflow:hidden}
 .tpl-pic canvas{max-width:100%;max-height:112px;border-radius:4px;box-shadow:0 1px 4px rgba(0,0,0,.18)}
 .tpl-name{padding:0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shot-list{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.shot-row{display:flex;gap:8px;padding:6px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
+.shot-row img{width:54px;height:54px;object-fit:contain;border-radius:6px;background:var(--bg2);flex:none}
+.shot-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.shot-top{display:flex;gap:5px;align-items:center;font-size:11px;color:var(--txt)}.shot-top b{flex:1;font-weight:600}
+.shot-top select{background:var(--bg2);color:var(--txt);border:1px solid var(--line);border-radius:6px;font-size:11px;padding:2px 4px;min-height:26px}
+.shot-acts{display:flex;gap:4px}.shot-acts button{min-height:26px;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg2);color:var(--muted);font-size:11px}
+.shot-acts button:hover{color:var(--accent);border-color:var(--accent)}
 .clip-list{display:flex;flex-direction:column;gap:6px;margin-top:7px}.clip-row{display:flex;gap:6px}.clip-row .clip-use{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
 .slide-row{display:flex;align-items:center;gap:7px;margin-bottom:6px}.slide-row img{width:30px;height:40px;object-fit:cover;border-radius:6px;border:1px solid var(--line);background:var(--bg2);flex:none}.slide-row .vinput{margin:0;flex:1;min-width:0}.slide-row .tiny-btn{flex:none}
 .tour{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);width:min(92vw,380px);background:var(--panel);border:1px solid var(--line2);border-radius:16px;padding:16px 16px 14px;box-shadow:0 24px 60px -20px rgba(0,0,0,.85);z-index:80}
@@ -900,6 +908,15 @@ body.focus .stage-hint{opacity:.6}
         <button class="btn-ghost" id="exportMp4" type="button" style="width:100%;margin-top:8px">Export MP4 (frame by frame)</button>
         <p class="note">Renders every frame itself, so it is smooth on any device and ready for Instagram, TikTok and LinkedIn where the browser can encode H.264 and AAC.</p>
         <p class="note">Scrub and preview before exporting. Motion, text, stagger, music and audio levels are all rendered in real time. WebM/VP9 in Chrome, MP4 where supported.</p>
+
+        <div class="s-head" style="margin-top:18px"><div class="s-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="6" width="6" height="12" rx="1.5"/><rect x="9" y="6" width="6" height="12" rx="1.5"/><rect x="16" y="6" width="6" height="12" rx="1.5"/></svg>Storyboard</div><span class="s-count" id="boardCount">0</span></div>
+        <p class="inline">Build a video from several shots: set up the scene, add it as a shot, change the devices, screens or text, add the next. Each shot keeps its own motion and length.</p>
+        <button class="btn-ghost" id="boardAdd" type="button" style="width:100%">+ Add the current scene as a shot</button>
+        <div id="boardList" class="shot-list"></div>
+        <div class="grid2"><button class="tiny-btn" id="boardPlay" type="button">Play storyboard</button><button class="tiny-btn" id="boardClear" type="button">Clear shots</button></div>
+        <div class="inline" id="boardTime" aria-live="off" style="text-align:center;min-height:14px"></div>
+        <div class="grid2"><button class="btn-ghost" id="boardMp4" type="button">Export storyboard MP4</button><button class="btn-ghost" id="boardGif" type="button">Storyboard GIF</button></div>
+        <p class="note">Uses the Output size and frame rate above. Transitions take half a second; screen recordings stay in sync in every shot.</p>
       </section>
 
     </div></aside>
@@ -1125,7 +1142,7 @@ const S={
   a:BGS[0][0], b:BGS[0][1], bg:0, tr:0, fmt:'png', k:2,
   liveOn:true, images:[], armed:null, boxes:[],
   store:{on:0,title:'Your idea, framed.',sub:'',pos:0,sizes:[0,3,4],slides:[],langs:[],lang:'',base:'en'},
-  fx:{type:0,amount:60}, lotties:[], clips:[],
+  fx:{type:0,amount:60}, lotties:[], clips:[], board:{shots:[]},
   notes:[], noteSel:-1, stickers:[], stkSel:-1, imgTool:null, toolColor:'#FF5C35',
   d3:{on:0,depth:0,mode:'yaw'},
   bgMedia:{type:'none',url:'',blur:0,tilt:0,reflect:0}, customFrame:null,
@@ -2054,6 +2071,7 @@ function render(){
   const[w,h]=dim();
   if(cv.width!==w||cv.height!==h){cv.width=ov.width=w;cv.height=ov.height=h}
   const m=S.vid;clipsPreview();
+  if(BOARD.playing){boardFrame(cx,w,h);drawOverlay();return}
   if(m.active){m.progress=m.playhead;drawScene(cx,w,h,1,m.playhead*m.dur*1000)}
   else{m.progress=0;drawScene(cx,w,h,1,performance.now())}
   drawOverlay();
@@ -2065,7 +2083,7 @@ function render(){
 }
 const FRAME_MS=matchMedia('(prefers-reduced-motion: reduce)').matches?100:matchMedia('(pointer: coarse)').matches?45:33;
 /* nothing on screen moves when every device shows a screenshot (or is blank) and there is no video backdrop */
-const sceneIdle=()=>!S.vid.active&&!S.fx.type&&S.bgMedia.type!=='video'&&S.slots.every(sl=>sl.hidden||sl.img!=null||(sl.live==='off'&&sl.lot==null&&sl.clip==null));
+const sceneIdle=()=>!BOARD.playing&&!S.vid.active&&!S.fx.type&&S.bgMedia.type!=='video'&&S.slots.every(sl=>sl.hidden||sl.img!=null||(sl.live==='off'&&sl.lot==null&&sl.clip==null));
 function tick(t){
   requestAnimationFrame(tick);
   if(!S.liveOn||document.hidden)return;
@@ -2077,9 +2095,9 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()})
 function say(msg){const el=$('#toast');el.textContent=msg;el.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('show'),Math.min(5000,Math.max(2200,1400+String(msg).length*32)))}
 
 let hist=[],histI=[],hi=-1;
-function snap(){return JSON.stringify({fx:{...S.fx},notes:S.notes.map(n=>({...n})),store:storeCopy(),stickers:S.stickers.map(s=>({...s})),stkSel:S.stkSel,target:S.target||null,slots:S.slots,n:S.n,sel:S.sel,ratio:S.ratio,fit:S.fit,dark:S.dark,shadow:S.shadow,a:S.a,b:S.b,bg:S.bg,tr:S.tr,fmt:S.fmt,k:S.k})}
+function snap(){return JSON.stringify({board:{shots:S.board.shots.map(x=>({...x}))},fx:{...S.fx},notes:S.notes.map(n=>({...n})),store:storeCopy(),stickers:S.stickers.map(s=>({...s})),stkSel:S.stkSel,target:S.target||null,slots:S.slots,n:S.n,sel:S.sel,ratio:S.ratio,fit:S.fit,dark:S.dark,shadow:S.shadow,a:S.a,b:S.b,bg:S.bg,tr:S.tr,fmt:S.fmt,k:S.k})}
 function commit(){if(typeof tplSoon==='function')tplSoon();hist=hist.slice(0,hi+1);histI=histI.slice(0,hi+1);hist.push(snap());histI.push(S.images.slice());hi=hist.length-1;histUI();autoSoon()}
-function restore(str){const o=JSON.parse(str);Object.assign(S,o);sync();render()}
+function restore(str){const o=JSON.parse(str);if(!o.board)o.board={shots:[]};Object.assign(S,o);sync();render()}
 function undo(){if(hi>0){hi--;if(histI[hi])S.images=histI[hi].slice();restore(hist[hi]);histUI();say('Undone')}}
 function redo(){if(hi<hist.length-1){hi++;if(histI[hi])S.images=histI[hi].slice();restore(hist[hi]);histUI();say('Redone')}}
 function histUI(){$('#undoBtn').disabled=hi<=0;$('#redoBtn').disabled=hi>=hist.length-1}
@@ -2938,11 +2956,11 @@ function sceneState(){return JSON.stringify({
   slots:S.slots.map(s=>({...s})),n:S.n,sel:S.sel,ratio:S.ratio,fit:S.fit,dark:S.dark,land:S.land,shadow:S.shadow,
   a:S.a,b:S.b,bg:S.bg,tr:S.tr,fmt:S.fmt,k:S.k,target:S.target||null,notes:S.notes,stickers:S.stickers.map(s=>({...s})),store:storeCopy(),fx:{...S.fx},keys:S.keys,captions:S.captions,d3:{...S.d3},
   vid:{...S.vid,active:0,playing:0,progress:0,playhead:0,t0:0,audio:null},
-  bgMedia:{...S.bgMedia,url:S.bgMedia.url},images:S.images.map(i=>({url:i.url,name:i.name}))
+  board:{shots:S.board.shots.map(x=>({...x}))},bgMedia:{...S.bgMedia,url:S.bgMedia.url},images:S.images.map(i=>({url:i.url,name:i.name}))
 })}
 function restoreState(str){
   const o=JSON.parse(str),imgs=o.images||[];delete o.images;
-  if(!o.stickers)o.stickers=[];o.stkSel=-1;if(!o.store)o.store={on:0,title:'Your idea, framed.',sub:'',pos:0,sizes:[0,3,4],slides:[]};if(!o.store.slides)o.store.slides=[];if(!o.store.langs)o.store.langs=[];if(o.store.lang==null)o.store.lang='';if(!o.fx)o.fx={type:0,amount:60};
+  if(!o.stickers)o.stickers=[];o.stkSel=-1;if(!o.store)o.store={on:0,title:'Your idea, framed.',sub:'',pos:0,sizes:[0,3,4],slides:[]};if(!o.store.slides)o.store.slides=[];if(!o.store.langs)o.store.langs=[];if(o.store.lang==null)o.store.lang='';if(!o.fx)o.fx={type:0,amount:60};if(!o.board)o.board={shots:[]};
   if(!keepLot)(o.slots||[]).forEach(s=>{s.lot=null});keepLot=false;
   (o.slots||[]).forEach(s=>{if(s.clip!=null&&!S.clips[s.clip])s.clip=null});
   Object.assign(S,o);S.images=[];stkFix();
@@ -3047,7 +3065,7 @@ $('#delLayer').onclick=()=>{if(S.slots.length<=1)return say('Keep at least one d
 
 function sync(){
   const P=(el,on)=>el.setAttribute('aria-pressed',on?'true':'false');
-  noteUI();
+  noteUI();if(window.__boardReady){renderBoard();renderClips()}
   $$('#devs .dcard').forEach(b=>P(b,DEV[+b.dataset.i].id===S.slots[S.sel].dev));
   buildFinishes();const fl=finList(devOf(S.slots[S.sel])),fi=((S.slots[S.sel].finish||0)%fl.length+fl.length)%fl.length;
   const cu=S.slots[S.sel].custom;
@@ -3433,7 +3451,7 @@ function resetAll(){
     bg:0,a:BGS[0][0],b:BGS[0][1],tr:0,keys:[],captions:[],imgTool:null,customFrame:null,
     d3:{on:0,depth:0,mode:'yaw'},bgMedia:{type:'none',url:'',blur:0,tilt:0,reflect:0},
     store:{on:0,title:'Your idea, framed.',sub:'',pos:0,sizes:[0,3,4],slides:[],langs:[],lang:'',base:'en'}});
-  S.images=[];S.fx={type:0,amount:60};STK_RT.clear();setView(1,0,0);
+  boardStop();S.board={shots:[]};S.images=[];S.fx={type:0,amount:60};STK_RT.clear();setView(1,0,0);
   S.vid.active=0;S.vid.playing=0;S.vid.playhead=0;
   sync();commit();say('Scene reset — Undo brings it back');
 }
@@ -3917,25 +3935,25 @@ const GIF={size:0,busy:false,mod:null};
 const GIF_W=[480,720];
 const gifLib=()=>GIF.mod||(GIF.mod=import('https://cdn.jsdelivr.net/npm/gifenc@1.0.3/dist/gifenc.esm.js').catch(e=>{GIF.mod=null;throw e}));
 seg($('#gifSize'),['Small · 480 px','Medium · 720 px'],i=>{GIF.size=i;fxSync()});
-async function exportGif(){
-  if(GIF.busy)return;GIF.busy=true;
+async function exportGif(o={}){
+  if(GIF.busy)return;GIF.busy=true;const board=!!o.board&&S.board.shots.length>0;
   const m=S.vid,btn=$('#exportGif'),ov=$('#renderOverlay'),h3=ov.querySelector('h3'),oldH3=h3.textContent;
   const keep={a:m.active,p:m.progress};let cancelled=false;
   try{
     btn.disabled=true;say('Preparing the GIF…');
     await stkReady();const lib=await gifLib();
     const[vw,vh]=videoSize(),gw=GIF_W[GIF.size],gh=Math.max(2,Math.round(gw*vh/vw));
-    const dur=m.dur,fps=Math.max(5,Math.min(15,Math.floor(120/dur))),N=Math.round(dur*fps);
+    const dur=board?boardDur():m.dur,fps=Math.max(5,Math.min(15,Math.floor((board?240:120)/dur))),N=Math.round(dur*fps);
     const r=vw/vh;let lw,lh;if(r>=1){lw=1600;lh=Math.max(1,Math.round(1600/r))}else{lh=1600;lw=Math.max(1,Math.round(1600*r))}
     const c=document.createElement('canvas');c.width=gw;c.height=gh;const x=c.getContext('2d',{willReadFrequently:true});
     const flat=S.tr?document.createElement('canvas'):null;if(flat){flat.width=gw;flat.height=gh}
     const enc=lib.GIFEncoder();m.active=1;CLIP.hold=true;
-    h3.textContent='Rendering your GIF';$('#rinfo').textContent=gw+' px · '+fps+' fps · '+dur+' s · '+N+' frames';
+    h3.textContent=board?'Rendering your storyboard GIF':'Rendering your GIF';$('#rinfo').textContent=gw+' px · '+fps+' fps · '+dur+' s · '+N+' frames';
     $('#rbarFill').style.width='0%';$('#rpct').textContent='0%';ov.classList.add('show');
     $('#rcancel').onclick=()=>{cancelled=true};
     for(let i=0;i<N&&!cancelled;i++){
-      m.progress=i/N;await clipsAt(i/N*dur*1000);m.progress=i/N;
-      drawScene(x,lw,lh,gw/lw,m.progress*dur*1000);
+      if(board)await drawBoardAt(x,gw,gh,i/N*dur,true);
+      else{m.progress=i/N;await clipsAt(i/N*dur*1000);m.progress=i/N;drawScene(x,lw,lh,gw/lw,m.progress*dur*1000)}
       let src=c;
       if(flat){const fx2=flat.getContext('2d');fx2.fillStyle=S.a;fx2.fillRect(0,0,gw,gh);fx2.drawImage(c,0,0);src=flat}
       const data=src.getContext('2d',{willReadFrequently:true}).getImageData(0,0,gw,gh).data;
@@ -3946,11 +3964,11 @@ async function exportGif(){
     }
     if(cancelled)return say('GIF cancelled');
     enc.finish();const blob=new Blob([enc.bytes()],{type:'image/gif'});
-    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='suum-animation.gif';a.click();
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=board?'suum-storyboard.gif':'suum-animation.gif';a.click();
     say('Exported GIF · '+(blob.size/1048576).toFixed(1)+' MB · '+N+' frames');
     return blob;
   }catch(e){say('Couldn’t make the GIF — it needs a connection the first time to load the encoder')}
-  finally{CLIP.hold=false;m.active=keep.a;m.progress=keep.p;ov.classList.remove('show');h3.textContent=oldH3;btn.disabled=false;GIF.busy=false;render()}
+  finally{CLIP.hold=false;m.active=keep.a;m.progress=keep.p;ov.classList.remove('show');h3.textContent=oldH3;btn.disabled=false;GIF.busy=false;if(o.board)renderBoard();render()}
 }
 $('#exportGif').onclick=exportGif;
 
@@ -3999,8 +4017,8 @@ async function mixMp4Audio(dur){
   }
   return any?await off.startRendering():null;
 }
-async function exportMp4(){
-  if(MP4.busy)return;
+async function exportMp4(o={}){
+  if(MP4.busy)return;const board=!!o.board&&S.board.shots.length>0;
   if(!window.VideoEncoder||!window.VideoFrame)return say('This browser can’t encode MP4. Use “Record video” instead');
   MP4.busy=true;
   const m=S.vid,btn=$('#exportMp4'),ov=$('#renderOverlay'),h3=ov.querySelector('h3'),oldH3=h3.textContent;
@@ -4008,7 +4026,7 @@ async function exportMp4(){
   try{
     btn.disabled=true;say('Preparing the MP4…');
     await stkReady();const lib=await mp4Lib();
-    const[w,h]=videoSize(),fps=m.fps,dur=m.dur,N=Math.round(dur*fps),bitrate=Math.round(BITRATE[m.bitrate]*(m.res?2.2:1));
+    const[w,h]=videoSize(),fps=m.fps,dur=board?boardDur():m.dur,N=Math.round(dur*fps),bitrate=Math.round(BITRATE[m.bitrate]*(m.res?2.2:1));
     const vc=await pickMp4Video(w,h,fps,bitrate);if(!vc){say('This browser can’t encode video at this size. Try FHD or “Record video”');return}
     const mix=(window.AudioEncoder&&window.AudioData)?await mixMp4Audio(dur):null;
     const ac=mix?await pickMp4Audio():null;
@@ -4018,11 +4036,12 @@ async function exportMp4(){
     const venc=new VideoEncoder({output:(c,meta)=>muxer.addVideoChunk(c,meta),error:e=>{failed=e}});
     venc.configure({codec:vc.codec,width:w,height:h,bitrate,framerate:fps});
     const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{alpha:false});
-    m.active=1;CLIP.hold=true;h3.textContent='Rendering your MP4';
+    m.active=1;CLIP.hold=true;h3.textContent=board?'Rendering your storyboard':'Rendering your MP4';
     $('#rinfo').textContent=w+'×'+h+' · '+fps+' fps · '+dur+' s · '+(vc.k==='avc'?'H.264':'VP9')+(ac?' + '+(ac.k==='aac'?'AAC':'Opus'):'');
     $('#rbarFill').style.width='0%';$('#rpct').textContent='0%';ov.classList.add('show');$('#rcancel').onclick=()=>{cancelled=true};
     for(let i=0;i<N&&!cancelled&&!failed;i++){
-      await clipsAt(i/N*dur*1000);drawAtProgress(x,w,h,i/N);
+      if(board)await drawBoardAt(x,w,h,i/fps,true);
+      else{await clipsAt(i/N*dur*1000);drawAtProgress(x,w,h,i/N)}
       const fr=new VideoFrame(c,{timestamp:Math.round(i*1e6/fps),duration:Math.round(1e6/fps)});
       venc.encode(fr,{keyFrame:i%(fps*2)===0});fr.close();
       while(venc.encodeQueueSize>6)await new Promise(r=>setTimeout(r,2));
@@ -4044,14 +4063,140 @@ async function exportMp4(){
     }
     venc.close();muxer.finalize();
     const blob=new Blob([target.buffer],{type:'video/mp4'}),a=document.createElement('a');
-    a.href=URL.createObjectURL(blob);a.download='suum-video.mp4';a.click();
+    a.href=URL.createObjectURL(blob);a.download=board?'suum-storyboard.mp4':'suum-video.mp4';a.click();
     const note=(vc.k!=='avc'?' · VP9 (this browser has no H.264 encoder)':'')+(mix&&!ac?' · no audio (browser can’t encode it)':ac&&ac.k==='opus'?' · Opus audio':'');
     say('Exported MP4 · '+(blob.size/1048576).toFixed(1)+' MB'+note);
     return blob;
   }catch(e){say('Couldn’t make the MP4 — it needs a connection the first time to load the muxer')}
-  finally{CLIP.hold=false;m.active=keep.a;m.progress=keep.p;ov.classList.remove('show');h3.textContent=oldH3;btn.disabled=false;MP4.busy=false;render()}
+  finally{CLIP.hold=false;m.active=keep.a;m.progress=keep.p;ov.classList.remove('show');h3.textContent=oldH3;btn.disabled=false;MP4.busy=false;if(o.board)renderBoard();render()}
 }
 $('#exportMp4').onclick=exportMp4;
+
+/* ==========================================================================
+   STORYBOARD — several shots in one video. Each shot is a saved look of the scene (devices, screens, colours,
+   callouts, stickers, motion, text) with its own length, joined by a transition. Preview, MP4 and GIF all draw it.
+   ========================================================================== */
+const BOARD_TR=['cut','fade','slide','zoom','wipe'],BOARD_TR_N=['Cut','Fade','Slide','Zoom','Wipe'],BOARD_TR_S=.5;
+const SHOT_KEYS=['slots','n','sel','land','dark','shadow','a','b','bg','tr','notes','stickers','store','fx','d3'];
+const SHOT_VID=['motion','ease','intensity','stagger','parallax','loop','text','title','sub','textPos','textSize','textAnim','mark','markText'];
+const BOARD={playing:false,t0:0,keep:null,cache:new Map(),A:null,B:null};
+function shotNow(){
+  const o={};SHOT_KEYS.forEach(k=>{if(S[k]!==undefined)o[k]=k==='store'?storeCopy():JSON.parse(JSON.stringify(S[k]))});
+  o.vid={};SHOT_VID.forEach(k=>{o.vid[k]=S.vid[k]});return o;
+}
+/* a shot's look, parsed once and reused for every frame */
+function shotObj(sh){let o=BOARD.cache.get(sh.state);if(!o){o=JSON.parse(sh.state);BOARD.cache.set(sh.state,o);if(BOARD.cache.size>40)BOARD.cache.delete(BOARD.cache.keys().next().value)}return o}
+function shotPut(o){SHOT_KEYS.forEach(k=>{if(o[k]!==undefined)S[k]=o[k]});Object.assign(S.vid,o.vid||{})}
+/* everything a storyboard frame may change, so the editor can be put back exactly */
+const boardKeep=()=>{const o={};SHOT_KEYS.forEach(k=>{o[k]=S[k]});o.vid={...S.vid};o.boxes=S.boxes;o.target=S.target;return o};
+function boardPut(k){SHOT_KEYS.forEach(kk=>{S[kk]=k[kk]});Object.assign(S.vid,k.vid);S.boxes=k.boxes;S.target=k.target}
+const boardDur=()=>S.board.shots.reduce((a,s)=>a+s.dur,0);
+/* which shot plays at time T (seconds), its local time, and the transition coming in */
+function boardAt(T){
+  const sh=S.board.shots;let t=Math.max(0,T),i=0;
+  while(i<sh.length-1&&t>=sh[i].dur){t-=sh[i].dur;i++}
+  const inTr=i>0&&sh[i].tr!=='cut'&&t<BOARD_TR_S;
+  return{i,t,tr:inTr?sh[i].tr:'cut',u:inTr?t/BOARD_TR_S:1};
+}
+function boardCanvas(key,w,h){let c=BOARD[key];if(!c){c=BOARD[key]=document.createElement('canvas')}if(c.width!==w||c.height!==h){c.width=w;c.height=h}return c}
+/* draw one shot at local time t (s) into context x of w×h pixels */
+function shotFrame(x,w,h,idx,t){
+  const sh=S.board.shots[idx];shotPut(shotObj(sh));
+  const m=S.vid;m.active=1;m.dur=sh.dur;m.progress=Math.max(0,Math.min(1,t/sh.dur));m.playhead=m.progress;
+  const r=w/h;let lw,lh;if(r>=1){lw=1600;lh=Math.max(1,Math.round(1600/r))}else{lh=1600;lw=Math.max(1,Math.round(1600*r))}
+  drawScene(x,lw,lh,w/lw,t*1000);
+}
+function boardMix(x,w,h,f,A,B){
+  const e=EASES.smooth(Math.max(0,Math.min(1,f.u)));
+  x.save();x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,w,h);
+  if(f.tr==='fade'){x.drawImage(A,0,0);x.globalAlpha=e;x.drawImage(B,0,0)}
+  else if(f.tr==='slide'){x.drawImage(A,-e*w,0);x.drawImage(B,(1-e)*w,0)}
+  else if(f.tr==='zoom'){
+    const za=1+e*.25;x.globalAlpha=1-e;x.drawImage(A,w/2-w*za/2,h/2-h*za/2,w*za,h*za);
+    const zb=.85+.15*e;x.globalAlpha=e;x.drawImage(B,w/2-w*zb/2,h/2-h*zb/2,w*zb,h*zb);
+  }else{x.drawImage(A,0,0);x.beginPath();x.rect(0,0,w*e,h);x.clip();x.drawImage(B,0,0)}
+  x.restore();
+}
+/* a storyboard frame at time T (s), with the transition from the previous shot while one runs.
+   seek=true (exports): screen recordings are moved to the exact time of each shot first. */
+async function drawBoardAt(x,w,h,T,seek){
+  const keep=boardKeep(),f=boardAt(T),sh=S.board.shots;
+  const one=async(c,i,t)=>{if(seek){shotPut(shotObj(sh[i]));await clipsAt(t*1000)}shotFrame(c,w,h,i,t)};
+  try{
+    if(f.tr==='cut'){await one(x,f.i,f.t);return}
+    const A=boardCanvas('A',w,h),B=boardCanvas('B',w,h);
+    await one(A.getContext('2d'),f.i-1,sh[f.i-1].dur+f.t);await one(B.getContext('2d'),f.i,f.t);
+    boardMix(x,w,h,f,A,B);
+  }finally{boardPut(keep)}
+}
+/* the same frame without any waiting, for the live preview */
+function drawBoardNow(x,w,h,T){
+  const keep=boardKeep(),f=boardAt(T),sh=S.board.shots;
+  try{
+    if(f.tr==='cut'){shotFrame(x,w,h,f.i,f.t);return}
+    const A=boardCanvas('A',w,h),B=boardCanvas('B',w,h);
+    shotFrame(A.getContext('2d'),w,h,f.i-1,sh[f.i-1].dur+f.t);shotFrame(B.getContext('2d'),w,h,f.i,f.t);
+    boardMix(x,w,h,f,A,B);
+  }finally{boardPut(keep)}
+}
+/* live preview in the stage, in real time (recordings just play along) */
+function boardPlay(){
+  if(BOARD.playing)return boardStop();
+  if(S.board.shots.length<1)return say('Add a shot first');
+  BOARD.playing=true;BOARD.t0=performance.now();CLIP.hold=true;S.clips.forEach(c=>c.el&&c.el.play().catch(()=>{}));
+  $('#boardPlay').textContent='Stop';say('Playing the storyboard · '+boardDur().toFixed(1)+' s');
+}
+function boardStop(){if(!BOARD.playing)return;BOARD.playing=false;CLIP.hold=false;$('#boardPlay').textContent='Play storyboard';render()}
+function boardFrame(c,w,h){
+  const T=((performance.now()-BOARD.t0)/1000)%Math.max(.1,boardDur());
+  drawBoardNow(c,w,h,T);
+  const el=$('#boardTime');if(el)el.textContent=T.toFixed(1)+' / '+boardDur().toFixed(1)+' s';
+}
+function shotThumb(){const c=document.createElement('canvas'),[w,h]=dim(),k=120/Math.max(w,h);c.width=Math.round(w*k);c.height=Math.round(h*k);
+  const keep=boardKeep();try{S.vid.active=0;drawScene(c.getContext('2d'),w,h,k,0)}finally{boardPut(keep)}return c.toDataURL('image/jpeg',.6)}
+function boardAdd(){
+  boardStop();const sh=S.board.shots;
+  sh.push({state:JSON.stringify(shotNow()),dur:Math.min(5,Math.max(2,S.vid.dur)),tr:sh.length?'fade':'cut',thumb:shotThumb()});
+  renderBoard();commit();say('Shot '+sh.length+' added · '+boardDur().toFixed(1)+' s in all. Change the scene, then add the next one');
+}
+function boardLoad(i){boardStop();const sh=S.board.shots[i];if(!sh)return;shotPut(JSON.parse(sh.state));S.board.cur=i;sync();commit();say('Shot '+(i+1)+' is in the editor — change it, then Update')}
+function boardUpdate(i){boardStop();const sh=S.board.shots[i];if(!sh)return;sh.state=JSON.stringify(shotNow());sh.thumb=shotThumb();renderBoard();commit();say('Shot '+(i+1)+' updated')}
+function renderBoard(){
+  const box=$('#boardList');if(!box)return;const sh=S.board.shots;
+  /* rebuild only when something changed, so focus stays put for keyboard users */
+  const sig=sh.map(x=>x.dur+x.tr+(x.thumb||'').length+':'+x.state.length).join('|');
+  if(box.dataset.sig===sig&&box.children.length===sh.length){boardButtons();return}
+  box.dataset.sig=sig;box.innerHTML='';
+  sh.forEach((s,i)=>{
+    const row=document.createElement('div');row.className='shot-row';
+    row.innerHTML='<img alt=""><div class="shot-main"><div class="shot-top"><b></b><select class="shot-dur" aria-label="Shot length"></select><select class="shot-tr" aria-label="Transition into this shot"></select></div>'+
+      '<div class="shot-acts"><button type="button" data-a="load">Edit</button><button type="button" data-a="upd">Update</button><button type="button" data-a="up" aria-label="Move earlier">↑</button><button type="button" data-a="down" aria-label="Move later">↓</button><button type="button" data-a="del" aria-label="Delete shot">×</button></div></div>';
+    row.querySelector('img').src=s.thumb||'';row.querySelector('b').textContent='Shot '+(i+1);
+    const d=row.querySelector('.shot-dur');[1,1.5,2,3,4,5,6,8,10].forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v+' s';d.append(o)});d.value=s.dur;
+    d.onchange=()=>{s.dur=+d.value;renderBoard();commit()};
+    const tr=row.querySelector('.shot-tr');BOARD_TR.forEach((v,k)=>{const o=document.createElement('option');o.value=v;o.textContent=BOARD_TR_N[k];tr.append(o)});tr.value=i?s.tr:'cut';tr.disabled=!i;
+    tr.onchange=()=>{s.tr=tr.value;commit()};
+    row.querySelector('[data-a=load]').onclick=()=>boardLoad(i);
+    row.querySelector('[data-a=upd]').onclick=()=>boardUpdate(i);
+    row.querySelector('[data-a=up]').onclick=()=>{if(i>0){[sh[i-1],sh[i]]=[sh[i],sh[i-1]];renderBoard();commit()}};
+    row.querySelector('[data-a=down]').onclick=()=>{if(i<sh.length-1){[sh[i+1],sh[i]]=[sh[i],sh[i+1]];renderBoard();commit()}};
+    row.querySelector('[data-a=del]').onclick=()=>{boardStop();sh.splice(i,1);renderBoard();commit()};
+    box.append(row);
+  });
+  boardButtons();
+}
+function boardButtons(){
+  const sh=S.board.shots;$('#boardCount').textContent=sh.length?sh.length+' · '+boardDur().toFixed(1)+' s':'0';
+  ['boardPlay','boardMp4','boardGif'].forEach(id=>{$('#'+id).disabled=!sh.length});
+}
+$('#boardAdd').onclick=boardAdd;
+$('#boardPlay').onclick=boardPlay;
+$('#boardMp4').onclick=()=>{boardStop();exportMp4({board:true})};
+$('#boardGif').onclick=()=>{boardStop();exportGif({board:true})};
+$('#boardClear').onclick=()=>{if(!S.board.shots.length)return;boardStop();S.board.shots=[];renderBoard();commit();say('Storyboard cleared — Undo brings it back')};
+/* any edit stops the preview so the editor shows the real scene */
+$('#abBody').addEventListener('pointerdown',()=>boardStop(),true);
+window.__boardReady=true;renderBoard();
 
 /* ==========================================================================
    FIRST-RUN GUIDE — three short steps, shown once (and from "Show the guide again")
