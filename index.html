@@ -351,6 +351,12 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
 [hidden]{display:none!important}
 .note-edit{margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--bg2);display:flex;flex-direction:column;gap:8px}.note-edit .vinput{margin:0}.note-edit .slider-row{margin:0}
 .lang-chips{display:flex;flex-wrap:wrap;gap:6px}.lang-chip{display:flex;gap:2px}.lang-chip .tiny-btn[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:transparent}
+.tpl-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+.tpl{display:flex;flex-direction:column;gap:5px;padding:6px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:var(--muted);font-size:11px;font-weight:600;text-align:left;transition:.15s}
+.tpl:hover,.tpl:focus-visible{border-color:var(--accent);color:var(--txt)}
+.tpl-pic{display:flex;align-items:center;justify-content:center;height:112px;border-radius:8px;background:var(--bg2);overflow:hidden}
+.tpl-pic canvas{max-width:100%;max-height:112px;border-radius:4px;box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.tpl-name{padding:0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .clip-list{display:flex;flex-direction:column;gap:6px;margin-top:7px}.clip-row{display:flex;gap:6px}.clip-row .clip-use{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
 .slide-row{display:flex;align-items:center;gap:7px;margin-bottom:6px}.slide-row img{width:30px;height:40px;object-fit:cover;border-radius:6px;border:1px solid var(--line);background:var(--bg2);flex:none}.slide-row .vinput{margin:0;flex:1;min-width:0}.slide-row .tiny-btn{flex:none}
 .tour{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);width:min(92vw,380px);background:var(--panel);border:1px solid var(--line2);border-radius:16px;padding:16px 16px 14px;box-shadow:0 24px 60px -20px rgba(0,0,0,.85);z-index:80}
@@ -685,8 +691,10 @@ body.focus .stage-hint{opacity:.6}
         </div>
         <p class="inline">Auto-style samples the selected screenshot's colours. Cut out removes a flat background. Everything works offline — no uploads.</p>
 
-        <div class="s-head" style="margin-top:18px"><div class="s-title">Scene templates</div></div>
-        <div class="grid3" id="templates"></div>
+        <div class="s-head" style="margin-top:18px"><div class="s-title">Templates</div><span class="s-count">YOUR SCREENS</span></div>
+        <div class="seg" id="tplCat" role="group" aria-label="Template type"></div>
+        <div class="tpl-grid" id="templates"></div>
+        <p class="inline">Previews use your own screenshots. Store and social templates set the exact export size; Video ones add motion. Undo goes back.</p>
 
         <div class="s-head" style="margin-top:18px"><div class="s-title">Saved scenes</div><div style="display:flex;gap:5px"><button class="tiny-btn" id="newScene" type="button" title="Clear the autosaved scene and start blank">New scene</button><button class="tiny-btn" id="saveScene">Save current</button></div></div>
         <div id="sceneList"></div>
@@ -977,8 +985,8 @@ const DEV=[
  {id:'ws10',g:'Wearables', n:'Apple Watch Series 10',w:396,h:484,b:16,rb:110,rs:92,cam:'dot',k:'watch',crown:1},
  {id:'gw7', g:'Wearables', n:'Galaxy Watch7',      w:420,h:420,b:16,rb:210,rs:184,cam:'dot',k:'watch',round:1},
  /* Web */
- {id:'br',  g:'Web', n:'Browser · macOS',   w:1280,h:720,b:0,rb:14,k:'browser'},
- {id:'brw', g:'Web', n:'Browser · Windows', w:1280,h:720,b:0,rb:4,k:'browser',win:1},
+ {id:'br',  g:'Web', n:'Browser · macOS',   w:1280,h:720,b:0,rb:14,rs:14,k:'browser'},
+ {id:'brw', g:'Web', n:'Browser · Windows', w:1280,h:720,b:0,rb:4,rs:4,k:'browser',win:1},
  /* --- 2026 lineup --- */
  {id:'i18p', g:'Phones', n:'iPhone 18 Pro',          w:402,h:874,b:11,rb:58,rs:48,cam:'island',rot:1,k:'phone'},
  {id:'i18pm',g:'Phones', n:'iPhone 18 Pro Max',      w:440,h:956,b:12,rb:62,rs:52,cam:'island',rot:1,k:'phone'},
@@ -1301,7 +1309,7 @@ function drawDevice(c,d,sl,f,K,t){
   }
 
   /* screen */
-  const rr=d.rs*(sl.rsx||1);
+  const rr=(d.rs||0)*(sl.rsx||1);
   c.save();c.beginPath();c.roundRect(screenX,screenY,sw,shh,d.k==='browser'?[0,0,rr,rr]:rr);c.clip();
   const img=screenSrc(sl);
   if(img&&!img.el){c.fillStyle='#000';c.fillRect(screenX,screenY,sw,shh)}
@@ -2070,7 +2078,7 @@ function say(msg){const el=$('#toast');el.textContent=msg;el.classList.add('show
 
 let hist=[],histI=[],hi=-1;
 function snap(){return JSON.stringify({fx:{...S.fx},notes:S.notes.map(n=>({...n})),store:storeCopy(),stickers:S.stickers.map(s=>({...s})),stkSel:S.stkSel,target:S.target||null,slots:S.slots,n:S.n,sel:S.sel,ratio:S.ratio,fit:S.fit,dark:S.dark,shadow:S.shadow,a:S.a,b:S.b,bg:S.bg,tr:S.tr,fmt:S.fmt,k:S.k})}
-function commit(){hist=hist.slice(0,hi+1);histI=histI.slice(0,hi+1);hist.push(snap());histI.push(S.images.slice());hi=hist.length-1;histUI();autoSoon()}
+function commit(){if(typeof tplSoon==='function')tplSoon();hist=hist.slice(0,hi+1);histI=histI.slice(0,hi+1);hist.push(snap());histI.push(S.images.slice());hi=hist.length-1;histUI();autoSoon()}
 function restore(str){const o=JSON.parse(str);Object.assign(S,o);sync();render()}
 function undo(){if(hi>0){hi--;if(histI[hi])S.images=histI[hi].slice();restore(hist[hi]);histUI();say('Undone')}}
 function redo(){if(hi<hist.length-1){hi++;if(histI[hi])S.images=histI[hi].slice();restore(hist[hi]);histUI();say('Redone')}}
@@ -2851,16 +2859,79 @@ function suggestCap(){
 ['autoStyle','autoCompose','removeBg','upscale','suggestCap'].forEach(id=>$('#'+id).onclick=window[id]);
 $('#autoAll').onclick=()=>{try{autoStyle();}catch(_){}try{suggestCap();}catch(_){}try{upscale2();}catch(_){}say('Auto pass complete')};
 
-/* scene templates */
+/* Template gallery: ready layouts for store listings, social posts and video.
+   Each card is a live preview drawn with your own screens; applying one keeps your screens on the new devices. */
+const ON3D=(sl,ry,rx)=>({...sl,ry,rx:rx||0,rz:0});
 const TEMPLATES=[
- {n:'Showcase',mk:()=>{S.slots=[{...slot('i18p'),x:-.22,s:.82,r:-4},{...slot('s26u'),x:.22,s:.82,r:4}];S.n=2;S.sel=0;S.a='#EDE4D9';S.b='#C9BBA9';S.bg=-1;S.vid.motion='zoomIn';S.vid.text=1;S.vid.title='Made to be seen.'}},
- {n:'Story',mk:()=>{S.slots=[{...slot('i18p'),s:.95}];S.n=1;S.sel=0;S.ratio=3;S.a='#FFB49A';S.b='#FF5C35';S.bg=-1;S.vid.motion='pulse';S.vid.text=1;S.vid.title='New drop.'}},
- {n:'Launch',mk:()=>{S.slots=[{...slot('mbp16'),y:-.12,s:.8},{...slot('i18pm'),y:.3,x:-.2,s:.5},{...slot('w12'),y:.28,x:.22,s:.8}];S.n=3;S.sel=0;S.a='#0B1020';S.b='#22304C';S.bg=-1;S.dark=1;S.vid.motion='orbit';S.vid.text=1;S.vid.title='Introducing.'}},
- {n:'Wall',mk:()=>{S.slots=[{...slot('i16p'),x:-.3,y:-.2,s:.6,r:-7},{...slot('p11p'),x:.3,y:-.2,s:.6,r:7},{...slot('s24u'),x:-.3,y:.25,s:.6,r:-5},{...slot('iair2'),x:.3,y:.25,s:.6,r:5}];S.n=4;S.sel=0;S.a='#0E2E2A';S.b='#1F665A';S.bg=-1;S.vid.motion='zoomOut'}},
- {n:'Duo',mk:()=>{const p=preset(2);p[0].finish=2;p[1].finish=7;S.slots=p;S.n=2;S.sel=0;S.a='#1B1D22';S.b='#3A3F4A';S.bg=-1;S.dark=1;S.vid.motion='pan'}},
- {n:'Minimal',mk:()=>{S.slots=[{...slot('i15'),s:.9}];S.n=1;S.sel=0;S.a='#F8F5EE';S.b='#E0D9CB';S.bg=-1;S.dark=0;S.vid.motion='none';S.vid.text=0;S.vid.mark=0}}
+ {n:'Store hero',c:'store',mk:()=>{S.target=[1320,2868];S.slots=[{...slot('i18p'),s:1.02}];S.a='#FFB49A';S.b='#FF5C35';S.store.on=1;S.store.pos=0}},
+ {n:'Store tilt',c:'store',mk:()=>{S.target=[1320,2868];S.slots=[{...slot('i18p'),x:.1,y:.08,s:1.2,r:-9}];S.a='#12203A';S.b='#2B4870';S.dark=1;S.store.on=1;S.store.pos=0}},
+ {n:'Store pair',c:'store',mk:()=>{S.target=[1320,2868];S.slots=[{...slot('i18p'),x:-.17,y:.04,s:.86,r:-6},{...slot('i18p'),x:.19,y:.1,s:.86,r:6,finish:2}];S.a='#EDE4D9';S.b='#C9BBA9';S.store.on=1;S.store.pos=0}},
+ {n:'Play feature',c:'store',mk:()=>{S.target=[1080,1920];S.slots=[{...slot('p9p'),s:1}];S.a='#0E2E2A';S.b='#1F665A';S.dark=1;S.store.on=1;S.store.pos=1}},
+ {n:'Product Hunt',c:'social',mk:()=>{S.target=[1270,760];S.slots=[{...slot('mbp16'),x:-.02,y:.02,s:.95},{...slot('i18p'),x:.2,y:.12,s:.62}];S.a='#F6F3EC';S.b='#DCD5C7';S.store.on=1;S.store.pos=1}},
+ {n:'Link preview',c:'social',mk:()=>{S.target=[1200,630];S.slots=[{...slot('br'),s:1}];S.a='#1B1D22';S.b='#3A3F4A';S.dark=1;S.store.on=1;S.store.pos=0}},
+ {n:'Instagram story',c:'social',mk:()=>{S.target=[1080,1920];S.slots=[{...slot('i18p'),s:1.05,r:-3}];S.a='#FFB49A';S.b='#FF5C35';S.fx={type:2,amount:50}}},
+ {n:'YouTube thumbnail',c:'social',mk:()=>{S.target=[1280,720];S.slots=[ON3D({...slot('i18p'),s:1},-28,8)];S.d3={on:1,depth:45,mode:'yaw'};S.a='#12203A';S.b='#2B4870';S.dark=1;S.store.on=1;S.store.pos=0}},
+ {n:'Feature callout',c:'social',mk:()=>{S.ratio=0;S.slots=[{...slot('i18p'),x:.12,s:.95}];S.a='#E9D9C6';S.b='#B9906B';
+   S.notes=[{type:'text',x:.06,y:.2,text:'New: one-tap export',color:'#FF5C35',size:3.4,style:1},{type:'arrow',x:.24,y:.26,x2:.4,y2:.42,color:'#1B1D22',size:3},{type:'badge',x:.72,y:.62,text:'1',color:'#FF5C35',size:3}]}},
+ {n:'Showcase',c:'video',mk:()=>{S.slots=[{...slot('i18p'),x:-.22,s:.82,r:-4},{...slot('s26u'),x:.22,s:.82,r:4}];S.a='#EDE4D9';S.b='#C9BBA9';S.vid.motion='zoomIn';S.vid.text=1;S.vid.title='Made to be seen.'}},
+ {n:'Story',c:'video',mk:()=>{S.slots=[{...slot('i18p'),s:.95}];S.ratio=3;S.a='#FFB49A';S.b='#FF5C35';S.vid.motion='pulse';S.vid.text=1;S.vid.title='New drop.'}},
+ {n:'Launch',c:'video',mk:()=>{S.slots=[{...slot('mbp16'),y:-.12,s:.8},{...slot('i18pm'),y:.3,x:-.2,s:.5},{...slot('w12'),y:.28,x:.22,s:.8}];S.a='#0B1020';S.b='#22304C';S.dark=1;S.vid.motion='orbit';S.vid.text=1;S.vid.title='Introducing.'}},
+ {n:'Wall',c:'video',mk:()=>{S.slots=[{...slot('i16p'),x:-.3,y:-.2,s:.6,r:-7},{...slot('p11p'),x:.3,y:-.2,s:.6,r:7},{...slot('s24u'),x:-.3,y:.25,s:.6,r:-5},{...slot('iair2'),x:.3,y:.25,s:.6,r:5}];S.a='#0E2E2A';S.b='#1F665A';S.vid.motion='zoomOut'}},
+ {n:'Duo',c:'video',mk:()=>{const p=preset(2);p[0].finish=2;p[1].finish=7;S.slots=p;S.a='#1B1D22';S.b='#3A3F4A';S.dark=1;S.vid.motion='pan'}},
+ {n:'Orbit 3D',c:'video',mk:()=>{S.ratio=2;S.slots=[ON3D({...slot('i18p'),x:-.16,s:.9},22,6),ON3D({...slot('s26u'),x:.16,s:.9},-22,6)];S.d3={on:1,depth:35,mode:'yaw'};S.a='#20211F';S.b='#4A4C45';S.dark=1;S.vid.motion='orbit'}},
+ {n:'Minimal',c:'video',mk:()=>{S.slots=[{...slot('i15'),s:.9}];S.a='#F8F5EE';S.b='#E0D9CB';S.vid.motion='none';S.vid.text=0;S.vid.mark=0}}
 ];
-(function(){const el=$('#templates');el.innerHTML='';TEMPLATES.forEach((t,i)=>{const b=document.createElement('button');b.className='tile';b.textContent=t.n;b.onclick=()=>{t.mk();S.keys=[];sync();commit();say('Template: '+t.n)};el.append(b)})})();
+const TPL={cat:'all',dirty:true,timer:0};
+/* the template on a clean base, with the current screens carried over in order */
+function tplApply(t){
+  const old=S.slots.filter(s=>!s.hidden),screens=old.map(s=>({img:s.img,clip:s.clip,lot:s.lot,live:s.live}));
+  const has=screens.some(s=>s.img!=null||s.clip!=null||s.lot!=null);
+  Object.assign(S,{target:null,ratio:1,land:0,tr:0,dark:0,bg:-1,notes:[],noteSel:-1,fx:{type:0,amount:60},d3:{on:0,depth:0,mode:'yaw'}});
+  S.store.on=0;t.mk();S.n=S.slots.length;S.sel=0;
+  S.slots.forEach((sl,i)=>{
+    if(has){const sc=screens[i%screens.length];Object.assign(sl,sc)}
+    else if(S.images.length)sl.img=i%S.images.length;
+  });
+}
+const tplKeep=()=>({slots:JSON.parse(JSON.stringify(S.slots)),n:S.n,sel:S.sel,target:S.target,ratio:S.ratio,land:S.land,tr:S.tr,dark:S.dark,bg:S.bg,a:S.a,b:S.b,
+  notes:JSON.parse(JSON.stringify(S.notes)),noteSel:S.noteSel,fx:{...S.fx},d3:{...S.d3},store:storeCopy(),vid:{...S.vid},boxes:S.boxes});
+function tplPut(k){
+  const c=JSON.parse(JSON.stringify({...k,vid:null,boxes:null}));delete c.vid;delete c.boxes;
+  Object.assign(S,c);S.boxes=k.boxes;Object.assign(S.vid,k.vid);
+}
+/* draw every visible card's preview, then put the real scene back exactly as it was */
+function tplThumbs(){
+  const el=$('#templates');if(!el||el.offsetParent===null){TPL.dirty=true;return}
+  TPL.dirty=false;const keep=tplKeep();
+  try{
+    $$('#templates .tpl').forEach(b=>{
+      if(b.hidden)return;const t=TEMPLATES[+b.dataset.i];
+      tplPut(keep);S.vid.active=0;S.vid.progress=0;tplApply(t);
+      const[w,h]=dim(),L=Math.round(150*Math.min(2,devicePixelRatio||1)),k=L/Math.max(w,h),c=b.querySelector('canvas');
+      c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));
+      try{drawScene(c.getContext('2d'),w,h,k,0)}catch(_){}
+    });
+  }finally{tplPut(keep);render()}
+}
+const tplSoon=()=>{TPL.dirty=true;clearTimeout(TPL.timer);TPL.timer=setTimeout(()=>{if(TPL.dirty)tplThumbs()},700)};
+function tplFilter(){
+  $$('#templates .tpl').forEach(b=>{b.hidden=TPL.cat!=='all'&&b.dataset.c!==TPL.cat});
+  $$('#tplCat button').forEach((b,k)=>b.setAttribute('aria-pressed',['all','store','social','video'][k]===TPL.cat?'true':'false'));
+}
+(function(){
+  const el=$('#templates');el.innerHTML='';
+  TEMPLATES.forEach((t,i)=>{
+    const b=document.createElement('button');b.type='button';b.className='tpl';b.dataset.i=i;b.dataset.c=t.c;
+    b.innerHTML='<span class="tpl-pic"><canvas width="1" height="1" aria-hidden="true"></canvas></span><span class="tpl-name"></span>';
+    b.querySelector('.tpl-name').textContent=t.n;b.title='Apply the '+t.n+' template';
+    b.onclick=()=>{tplApply(t);S.keys=[];sync();commit();say('Template: '+t.n+(S.target?' · '+S.target[0]+'×'+S.target[1]:''))};
+    el.append(b);
+  });
+  seg($('#tplCat'),['All','Store','Social','Video'],k=>{TPL.cat=['all','store','social','video'][k];tplFilter();tplThumbs()});
+  tplFilter();
+  /* previews refresh when the Smart tab opens, and after changes while it is open */
+  new MutationObserver(()=>{if(TPL.dirty)setTimeout(tplThumbs,60)}).observe(document.body,{attributes:true,attributeFilter:['data-rtab','data-tab']});
+})();
 
 /* scene state / save / load / share */
 function sceneState(){return JSON.stringify({
