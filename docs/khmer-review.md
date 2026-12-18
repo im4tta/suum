@@ -2,12 +2,65 @@
 
 The app's Khmer interface was written by an AI and has **not** been checked by a native speaker.
 Please read each row, and in the last column write a better wording (or "ok").
-277 strings. Product names, device names, finish names and text drawn inside scenes stay in English on purpose.
+330 strings. Product names, device names, finish names and text drawn inside scenes stay in English on purpose.
 
 Some labels are built from patterns (for example "Added Heart" or "Look: Studio"); the pattern text is in the table below the main one.
 
 | English | ខ្មែរ | Reviewer's correction |
 |---|---|---|
+| Screen recording | ការថតអេក្រង់ |  |
+| Add screen recording (video) | បន្ថែមការថតអេក្រង់ (វីដេអូ) |  |
+| A phone or desktop recording plays inside the selected device, in sync with the timeline, MP4 and GIF. You can also drop a video on the preview. Pick any Live screen to remove it. | ការថតពីទូរស័ព្ទ ឬកុំព្យូទ័រ ចាក់នៅក្នុងឧបករណ៍ដែលបានជ្រើស ស្របតាមបន្ទាត់ពេលវេលា MP4 និង GIF។ អ្នកក៏អាចទម្លាក់វីដេអូលើផ្ទាំងមើលបានដែរ។ ជ្រើសអេក្រង់ផ្ទាល់ណាមួយ ដើម្បីដកវាចេញ។ |  |
+| Clear all annotations | សម្អាតចំណាំទាំងអស់ |  |
+| Callout text | អត្ថបទចំណាំ |  |
+| Plain | ធម្មតា |  |
+| Label | ស្លាក |  |
+| To front | ដាក់ខាងមុខ |  |
+| Text | អត្ថបទ |  |
+| Arrow | ព្រួញ |  |
+| Badge | លេខសម្គាល់ |  |
+| Highlight | បន្លិច |  |
+| Spotlight | ពន្លឺផ្តោត |  |
+| Text style | រចនាប័ទ្មអត្ថបទ |  |
+| Badge number or letter | លេខ ឬអក្សរសម្គាល់ |  |
+| Pick a tool, then tap or drag on the scene. Tap a callout to select it, drag to move it, drag its dots to reshape it. Delete removes the selected one. Badges count up 1, 2, 3… | ជ្រើសឧបករណ៍ រួចប៉ះ ឬអូសលើឈុត។ ប៉ះចំណាំដើម្បីជ្រើស អូសដើម្បីផ្លាស់ទី អូសចំណុចរបស់វាដើម្បីប្តូររាង។ Delete លុបចំណាំដែលបានជ្រើស។ លេខសម្គាល់រាប់ឡើង ១ ២ ៣… |  |
+| Languages | ភាសា |  |
+| + Add a language… | + បន្ថែមភាសា… |  |
+| Add a language | បន្ថែមភាសា |  |
+| Base language | ភាសាមូលដ្ឋាន |  |
+| Store languages | ភាសាសម្រាប់ហាង |  |
+| Edit all headlines at once | កែចំណងជើងទាំងអស់ក្នុងពេលតែមួយ |  |
+| Apply | អនុវត្ត |  |
+| Copy base headlines | ចម្លងចំណងជើងភាសាមូលដ្ឋាន |  |
+| Line 1 headline, line 2 subtitle, then one line per slide. Paste a translator’s lines into another language. | បន្ទាត់ទី ១ ចំណងជើងធំ បន្ទាត់ទី ២ ចំណងជើងរង បន្ទាប់មកមួយបន្ទាត់ក្នុងមួយស្លាយ។ បិទភ្ជាប់បន្ទាត់ពីអ្នកបកប្រែទៅភាសាផ្សេង។ |  |
+| Templates | គំរូ |  |
+| YOUR SCREENS | អេក្រង់របស់អ្នក |  |
+| All | ទាំងអស់ |  |
+| Store | ហាង |  |
+| Social | បណ្តាញសង្គម |  |
+| Template type | ប្រភេទគំរូ |  |
+| Previews use your own screenshots. Store and social templates set the exact export size; Video ones add motion. Undo goes back. | ការមើលជាមុនប្រើរូបថតអេក្រង់របស់អ្នក។ គំរូហាង និងបណ្តាញសង្គមកំណត់ទំហំនាំចេញឱ្យត្រឹមត្រូវ គំរូវីដេអូបន្ថែមចលនា។ ចុច មិនធ្វើវិញ ដើម្បីត្រឡប់ក្រោយ។ |  |
+| Storyboard | លំដាប់ឈុត |  |
+| + Add the current scene as a shot | + បន្ថែមឈុតបច្ចុប្បន្នជាឈុតថត |  |
+| Play storyboard | ចាក់លំដាប់ឈុត |  |
+| Stop | បញ្ឈប់ |  |
+| Clear shots | សម្អាតឈុតថត |  |
+| Export storyboard MP4 | នាំចេញលំដាប់ឈុតជា MP4 |  |
+| Storyboard GIF | លំដាប់ឈុតជា GIF |  |
+| Edit | កែ |  |
+| Update | ធ្វើបច្ចុប្បន្នភាព |  |
+| Shot length | រយៈពេលឈុតថត |  |
+| Transition into this shot | ការផ្លាស់ប្តូរចូលឈុតនេះ |  |
+| Cut | កាត់ |  |
+| Fade | រលាយ |  |
+| Slide | រុញ |  |
+| Wipe | ជូត |  |
+| Move earlier | ផ្លាស់ទៅមុន |  |
+| Move later | ផ្លាស់ទៅក្រោយ |  |
+| Delete shot | លុបឈុតថត |  |
+| Build a video from several shots: set up the scene, add it as a shot, change the devices, screens or text, add the next. Each shot keeps its own motion and length. | បង្កើតវីដេអូពីឈុតថតច្រើន៖ រៀបចំឈុត បន្ថែមវាជាឈុតថត ប្តូរឧបករណ៍ អេក្រង់ ឬអត្ថបទ រួចបន្ថែមឈុតបន្ទាប់។ ឈុតថតនីមួយៗរក្សាចលនា និងរយៈពេលរបស់វា។ |  |
+| Uses the Output size and frame rate above. Transitions take half a second; screen recordings stay in sync in every shot. | ប្រើទំហំ និងអត្រាស៊ុមនៃលទ្ធផលខាងលើ។ ការផ្លាស់ប្តូរចំណាយពេលកន្លះវិនាទី ហើយការថតអេក្រង់ស្របគ្នានៅគ្រប់ឈុតថត។ |  |
+| Skip to the stage | រំលងទៅផ្ទាំងមើល |  |
 | Untitled scene | ឈុតគ្មានឈ្មោះ |  |
 | Export | នាំចេញ |  |
 | Devices | ឧបករណ៍ |  |
@@ -286,4 +339,4 @@ Some labels are built from patterns (for example "Added Heart" or "Look: Studio"
 | Finish applied to all devices | បានអនុវត្តពណ៌ទៅគ្រប់ឧបករណ៍ |  |
 | Auto-styled from screenshot colours | បានរចនាស្វ័យប្រវត្តិតាមពណ៌រូបថត |  |
 
-Regenerate this file with `node docs/make-khmer-table.js` after changing the dictionary (`const KM` in index.html).
+Regenerate this file with `node docs/make-khmer-table.js` after changing the dictionary (`const KM` in js/i18n.js).

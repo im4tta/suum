@@ -28,6 +28,14 @@ Also try it once installed to the home screen (Share → Add to Home Screen) and
 - [ ] Screens tab: paste a public web address and tap Capture. (The free screenshot service allows about 50 a day.)
 - [ ] Live opens a page inside the device. Freeze turns it into a screenshot.
 
+## New in this update
+- [ ] Screens tab → Add screen recording: pick a screen recording from your Photos. It plays inside the device. (iPhone recordings are .mov; note if your browser refuses one.)
+- [ ] Export MP4 with a recording on the device: the recording moves in the video, in step with the motion.
+- [ ] Canvas tab → callouts: drag with one finger to draw a highlight and an arrow; tap Badge three times; drag a callout and its dots.
+- [ ] Export tab → Languages: add Khmer, type a headline, check the preview; the ZIP has an en/ and a km/ folder.
+- [ ] Smart tab → Templates: the previews show your own screenshot; tapping one changes the scene and Undo brings yours back.
+- [ ] Video tab → Storyboard: add two shots, Play storyboard, then Export storyboard MP4.
+
 ## Output
 - [ ] Export image, Export animated GIF and Export MP4 all finish and can be saved or shared from your phone.
 - [ ] The MP4 plays in Photos and uploads to Instagram, TikTok or LinkedIn. Note whether it has sound.

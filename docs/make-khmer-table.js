@@ -1,7 +1,7 @@
-/* Regenerates docs/khmer-review.md from the dictionary inside index.html.  Usage: node docs/make-khmer-table.js */
+/* Regenerates docs/khmer-review.md from the dictionary in js/i18n.js.  Usage: node docs/make-khmer-table.js */
 const fs = require('fs');
 const path = require('path');
-const src = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const src = fs.readFileSync(path.join(__dirname, '..', 'js', 'i18n.js'), 'utf8');
 const start = src.indexOf('const KM={');
 const end = src.indexOf('\n};', start) + 3;
 const KM = new Function('return (' + src.slice(start + 'const KM='.length, end - 1) + ')')();
@@ -19,7 +19,7 @@ Some labels are built from patterns (for example "Added Heart" or "Look: Studio"
 |---|---|---|
 ${rows.join('\n')}
 
-Regenerate this file with \`node docs/make-khmer-table.js\` after changing the dictionary (\`const KM\` in index.html).
+Regenerate this file with \`node docs/make-khmer-table.js\` after changing the dictionary (\`const KM\` in js/i18n.js).
 `;
 fs.writeFileSync(path.join(__dirname, 'khmer-review.md'), md);
 console.log('wrote docs/khmer-review.md with ' + rows.length + ' strings');
