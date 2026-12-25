@@ -29,7 +29,15 @@ function tick(t){
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
 /* feedback is a pop-up only (no status line); longer messages stay a little longer */
-function say(msg){const el=$('#toast');el.textContent=msg;el.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('show'),Math.min(5000,Math.max(2200,1400+String(msg).length*32)))}
+/* say(msg, {label, fn}) adds one button to the pop-up (for example "Undo"); a pending landscape note rides along */
+function say(msg,act){
+  if(TURN.note){const n=TURN.note;TURN.note=null;msg=msg?msg+' · '+n.text:n.text;act=act||n.act}
+  const el=$('#toast');el.textContent='';const tx=document.createElement('span');tx.className='toast-msg';tx.textContent=msg;el.append(tx);
+  const acts=(Array.isArray(act)?act:act?[act]:[]).slice(0,2);
+  acts.forEach((a,i)=>{const b=document.createElement('button');b.type='button';b.className='toast-act'+(i?' alt':'');b.textContent=a.label;b.onclick=()=>{el.classList.remove('show');a.fn()};el.append(b)});
+  act=acts.length?acts:null;el.classList.toggle('has-act',!!act);el.classList.add('show');clearTimeout(tt);
+  tt=setTimeout(()=>el.classList.remove('show'),act?6500:Math.min(5000,Math.max(2200,1400+String(msg).length*32)));
+}
 
 let hist=[],histI=[],hi=-1;
 function snap(){return JSON.stringify({board:{shots:S.board.shots.map(x=>({...x}))},fx:{...S.fx},notes:S.notes.map(n=>({...n})),store:storeCopy(),stickers:S.stickers.map(s=>({...s})),stkSel:S.stkSel,target:S.target||null,slots:S.slots,n:S.n,sel:S.sel,ratio:S.ratio,fit:S.fit,dark:S.dark,shadow:S.shadow,a:S.a,b:S.b,bg:S.bg,tr:S.tr,fmt:S.fmt,k:S.k})}

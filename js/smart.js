@@ -254,6 +254,7 @@ $('#dupLayer').onclick=()=>{const c=S.slots[S.sel];if(!c)return;S.slots.splice(S
 $('#delLayer').onclick=()=>{if(S.slots.length<=1)return say('Keep at least one device');S.slots.splice(S.sel,1);S.n=S.slots.length;S.sel=Math.max(0,S.sel-1);sync();commit();say('Layer removed')};
 
 function sync(){
+  autoTurn();quickSync();
   const P=(el,on)=>el.setAttribute('aria-pressed',on?'true':'false');
   noteUI();if(window.__boardReady){renderBoard();renderClips()}if(window.__a11yReady)a11ySync();
   $$('#devs .dcard').forEach(b=>P(b,DEV[+b.dataset.i].id===S.slots[S.sel].dev));
@@ -288,7 +289,8 @@ function sync(){
   $$('#liveModes .live-btn').forEach(b=>P(b,b.dataset.m===S.slots[S.sel].live));
   $('#liveInfo').textContent='Screen on device '+(S.sel+1);
   $('#selTag').textContent='· device '+(S.sel+1);
-  $$('#opt .chip').forEach(b=>P(b,!!S[b.dataset.o]));
+  $$('#opt .chip').forEach(b=>{const o=b.dataset.o;P(b,o==='turn'?landOf(S.slots[S.sel]):o==='autoturn'?TURN.auto:!!S[o])});
+  {const t=$('#optTurn'),d=devOf(S.slots[S.sel]);if(t){t.disabled=!turnable(d);t.querySelector('.lbl').textContent='Landscape · device '+(S.sel+1)}}
   P($('#tr'),S.tr);$('#c1').value=S.a;$('#c2').value=S.b;
   const sh=$('#sh');sh.value=S.shadow;$('#shVal').textContent=S.shadow+'%';fillRange(sh);
   $$('#bgType button').forEach((b,i)=>P(b,['none','image','video'][i]===S.bgMedia.type));

@@ -1,5 +1,5 @@
 /* Suum service worker — offline app shell + share target for images and links */
-const VERSION = 'suum-v3';
+const VERSION = 'suum-v4';
 /* the app shell: the page, its stylesheet and scripts (same order as in index.html), icons */
 const CODE = ['css/app.css', 'js/data.js', 'js/state.js', 'js/engine.js', 'js/render.js', 'js/ui.js', 'js/canvas.js', 'js/smart.js', 'js/video.js', 'js/stickers.js', 'js/motion.js', 'js/storyboard.js', 'js/project.js', 'js/store.js', 'js/a11y.js', 'js/i18n.js', 'js/boot.js'];
 const SHELL = ['./', 'index.html', ...CODE, 'manifest.webmanifest', 'favicon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];

@@ -29,6 +29,10 @@ Also try it once installed to the home screen (Share → Add to Home Screen) and
 - [ ] Live opens a page inside the device. Freeze turns it into a screenshot.
 
 ## New in this update
+- [ ] Hold the phone sideways: the preview moves to the left, the panel to the right, the tabs to a rail on the left edge, and the + is at the bottom of that rail. Turn it upright again: the bottom tabs come back. Nothing is cut off by the notch or the rounded corners.
+- [ ] Take a screenshot of an app in landscape (or a game) and add it: the phone mockup turns sideways, the picture is upright, the canvas becomes 3:2. Tap *Keep portrait* in the pop-up and it goes back.
+- [ ] The title bar above the preview: tap the device name (opens the device list), then the picture, turn, copy and bin buttons.
+- [ ] Add a screenshot of a website taken on a computer: the pop-up offers *Use MacBook Pro 14″*.
 - [ ] Screens tab → Add screen recording: pick a screen recording from your Photos. It plays inside the device. (iPhone recordings are .mov; note if your browser refuses one.)
 - [ ] Export MP4 with a recording on the device: the recording moves in the video, in step with the motion.
 - [ ] Canvas tab → callouts: drag with one finger to draw a highlight and an arrow; tap Badge three times; drag a callout and its dots.

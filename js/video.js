@@ -102,7 +102,7 @@ $('#queueRun').onclick=async()=>{
 /* command palette */
 const CMDS=[
  ['Export image','',()=>exportImg()],['Record video','',()=>recordVideo()],
- ['Focus preview','F',()=>$('#focusBtn').click()],['Flip all devices','L',()=>{S.land=S.land?0:1;sync();commit()}],
+ ['Focus preview','F',()=>$('#focusBtn').click()],['Turn every device','L',()=>turnAll()],['Turn selected device','R',()=>turnDevice(S.sel)],
  ['Auto-style from screenshot','',()=>autoStyle()],['Auto-compose','',()=>autoCompose()],
  ['Cut out background','',()=>removeBg()],['Upscale 2×','',()=>upscale2()],['Suggest caption','',()=>suggestCap()],
  ['Copy image','',()=>copyImage()],['Paste image','',()=>pasteImage()],['Save scene','',()=>$('#saveScene').click()],
@@ -327,7 +327,7 @@ $('#resetBtn').onclick=()=>{
   clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('armed'),3000);
 };
 function setFocus(on){document.body.classList.toggle('focus',on);$('#focusBtn').classList.toggle('on',on);
-  try{if(on&&!document.fullscreenElement&&matchMedia('(min-width:861px)').matches)document.documentElement.requestFullscreen().catch(()=>{});
+  try{if(on&&!document.fullscreenElement&&!matchMedia(PHONE_MQ).matches)document.documentElement.requestFullscreen().catch(()=>{});
       if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(_){}
   setTimeout(()=>{setView(VIEW.z,VIEW.x,VIEW.y);render()},60);
   say(on?'Full-screen preview — press F or Esc to exit':'Editor restored')}
@@ -337,10 +337,15 @@ document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement
 /* keep the active tool centred in its rail, and wire the + */
 function railFollow(){
   const b=$('.mtabs button[aria-pressed="true"][data-g]');if(!b)return;
-  const r=b.parentElement;if(!r||!r.classList.contains('mrail')||!r.clientWidth)return;
+  const r=b.parentElement;if(!r||!r.classList.contains('mrail'))return;
+  if(!r.clientWidth){b.scrollIntoView({block:'nearest',behavior:'smooth'});return}
   const br=b.getBoundingClientRect(),rr=r.getBoundingClientRect();
-  r.scrollTo({left:Math.max(0,r.scrollLeft+(br.left-rr.left)-(rr.width-br.width)/2),behavior:'smooth'});
+  /* the rail runs across the bottom, or down the side when the phone is held sideways */
+  if(r.scrollHeight>r.clientHeight+4)r.scrollTo({top:Math.max(0,r.scrollTop+(br.top-rr.top)-(rr.height-br.height)/2),behavior:'smooth'});
+  else r.scrollTo({left:Math.max(0,r.scrollLeft+(br.left-rr.left)-(rr.width-br.width)/2),behavior:'smooth'});
 }
+/* open a panel by name on any layout (the phone tab buttons also set the desktop tabs) */
+function openTab(g){const b=$('.mtabs button[data-g="'+g+'"]');if(b)b.click()}
 $('#mAdd').onclick=()=>$('#file').click();
 const RIGHT_TABS=['style','smart','canvas','3d','export','video'];
 const LEFT_TABS=['devices','layers','screens','emoji'];
@@ -396,7 +401,8 @@ addEventListener('keydown',e=>{
   if(k==='0'){setView(1,0,0);return}
   if(k==='escape'&&LIVESITE.on){stopLive();return}
   if(k==='d'){S.dark=S.dark?0:1;sync();commit()}
-  else if(k==='l'){S.land=S.land?0:1;sync();commit();say(S.land?'All devices flipped to landscape':'All devices back to portrait')}
+  else if(k==='l'){turnAll()}
+  else if(k==='r'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){turnDevice(S.sel)}
   else if(k==='f'){$('#focusBtn').click()}
   else if(k>='1'&&k<='4'){setLayout(+k)}
   else if(k.startsWith('arrow')&&(e.target===document.body||e.target===document.documentElement)){e.preventDefault();const sl=S.slots[S.sel],d=k==='arrowleft'?-.01:k==='arrowright'?.01:0,v=k==='arrowup'?-.01:k==='arrowdown'?.01:0;sl.x=Math.max(-.6,Math.min(.6,sl.x+d));sl.y=Math.max(-.6,Math.min(.6,sl.y+v));render();clearTimeout(window._nk);window._nk=setTimeout(commit,250)}

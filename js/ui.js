@@ -16,6 +16,26 @@ const GLYPH={
 function glyph(d){const k=d.id==='zf6o'?'foldOpen':d.id==='zfl6'?'foldOpen':d.fold&&d.w>500?'foldOpen':d.k;
   return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+(GLYPH[k]||GLYPH.phone)+'</svg>'}
 
+/* the last few devices you picked, kept in this browser, shown first */
+const RECENT={ids:[]};try{RECENT.ids=JSON.parse(localStorage.getItem('fk-recent')||'[]').filter(id=>DEV.some(d=>d.id===id)).slice(0,4)}catch(_){}
+function pickDev(d){
+  setDev(S.slots[S.sel],d.id);say(d.n+' → device '+(S.sel+1));
+  RECENT.ids=[d.id,...RECENT.ids.filter(x=>x!==d.id)].slice(0,4);try{localStorage.setItem('fk-recent',JSON.stringify(RECENT.ids))}catch(_){}
+  renderRecent();sync();commit();
+}
+function devCard(d,i,g){
+  const b=document.createElement('button');b.className='dcard';b.dataset.i=i;b.title=d.n;b.dataset.name=(d.n+' '+g).toLowerCase();
+  b.innerHTML='<span class="dg">'+glyph(d)+'</span><span class="dn">'+d.n+'</span>';b.onclick=()=>pickDev(d);return b;
+}
+function renderRecent(){
+  let sec=$('#devRecent');
+  if(!sec){sec=document.createElement('div');sec.className='dgroup recent';sec.id='devRecent';$('#devs').prepend(sec)}
+  sec.textContent='';sec.hidden=!RECENT.ids.length;if(!RECENT.ids.length)return;
+  const lab=document.createElement('div');lab.className='glabel';lab.textContent='Recent';
+  const grid=document.createElement('div');grid.className='dgrid';
+  RECENT.ids.forEach(id=>{const i=DEV.findIndex(d=>d.id===id);if(i>=0)grid.append(devCard(DEV[i],i,'recent'))});
+  sec.append(lab,grid);
+}
 (function buildDevices(){
   const wrap=$('#devs');wrap.innerHTML='';
   ['Phones','Foldables','Tablets','Computers','Wearables','Web'].forEach(g=>{
@@ -23,20 +43,16 @@ function glyph(d){const k=d.id==='zf6o'?'foldOpen':d.id==='zfl6'?'foldOpen':d.fo
     const sec=document.createElement('div');sec.className='dgroup';
     const lab=document.createElement('div');lab.className='glabel';lab.textContent=g+'  ·  '+items.length;
     const grid=document.createElement('div');grid.className='dgrid';
-    items.forEach(({d,i})=>{
-      const b=document.createElement('button');b.className='dcard';b.dataset.i=i;b.title=d.n;b.dataset.name=(d.n+' '+g).toLowerCase();
-      b.innerHTML='<span class="dg">'+glyph(d)+'</span><span class="dn">'+d.n+'</span>';
-      b.onclick=()=>{setDev(S.slots[S.sel],d.id);say(d.n+' → device '+(S.sel+1));sync();commit()};
-      grid.append(b);
-    });
+    items.forEach(({d,i})=>grid.append(devCard(d,i,g)));
     sec.append(lab,grid);wrap.append(sec);
   });
+  renderRecent();
   $('#devCount').textContent=DEV.length;
   $('#devSearch').placeholder='Search '+DEV.length+' devices…';
   $('#devSearch').oninput=e=>{
     const q=e.target.value.trim().toLowerCase();
     $$('#devs .dcard').forEach(b=>b.style.display=(!q||b.dataset.name.includes(q))?'':'none');
-    $$('#devs .dgroup').forEach(g=>g.style.display=[...g.querySelectorAll('.dcard')].some(b=>b.style.display!=='none')?'':'none');
+    $$('#devs .dgroup').forEach(g=>g.style.display=(q&&g.id==='devRecent')?'none':[...g.querySelectorAll('.dcard')].some(b=>b.style.display!=='none')?'':'none');
   };
 })();
 
@@ -94,7 +110,10 @@ $('#markText').oninput=e=>S.vid.markText=e.target.value;
   const key=id==='intensity'?'intensity':'textSize';S.vid[key]=+el.value;
   $('#'+(id==='intensity'?'intVal':'tsVal')).textContent=el.value+'%';fillRange(el);render();
 };el.onchange=()=>render()});
-$$('#opt .chip').forEach(b=>b.onclick=()=>{const o=b.dataset.o;S[o]=S[o]?0:1;sync();commit()});
+$$('#opt .chip').forEach(b=>b.onclick=()=>{const o=b.dataset.o;
+  if(o==='turn')return turnDevice(S.sel);
+  if(o==='autoturn'){TURN.auto=!TURN.auto;try{localStorage.setItem('fk-autoturn',TURN.auto?'1':'0')}catch(_){}sync();return say(TURN.auto?'Wide screenshots turn their device to landscape':'Devices keep the way they face')}
+  S[o]=S[o]?0:1;sync();commit()});
 
 function fillRange(el){const min=+el.min,max=+el.max,v=+el.value,p=(v-min)/(max-min)*100;el.style.background='linear-gradient(to right,var(--accent) 0%,var(--accent2) '+p+'%,var(--track) '+p+'%,var(--track) 100%)'}
 ['sc','ro','sh'].forEach(id=>{const el=$('#'+id);el.oninput=()=>{const sl=S.slots[S.sel];if(id==='sc')sl.s=+el.value/100;if(id==='ro')sl.r=+el.value;$('#'+id+'Val').textContent=id==='ro'?el.value+'°':el.value+'%';fillRange(el);render()};el.onchange=commit;fillRange(el)});
@@ -122,17 +141,89 @@ function renderShots(){
   $('#shotCount').textContent=S.images.length;
   $('#shotHint').style.display=S.images.length?'none':'block';
 }
-function addImages(files){
+function addImages(files,o={}){
   files=[...files];files.filter(f=>/\.suum$/i.test(f.name)).forEach(f=>openProject(f));
-  files.filter(f=>f.type.startsWith('video/')||/\.(mp4|mov|webm|m4v)$/i.test(f.name)).forEach(f=>addClip(f));
+  files.filter(f=>f.type.startsWith('video/')||/\.(mp4|mov|webm|m4v)$/i.test(f.name)).forEach(f=>addClip(f,o.to));
   files.filter(f=>f.type.startsWith('image/')).forEach(f=>{
     const url=URL.createObjectURL(f),im=new Image();
     im.onload=()=>{S.images.push({url,img:im,name:f.name});
       const idx=S.images.length-1;
-      if(idx<S.slots.length)S.slots[idx].img=idx;
-      renderShots();sync();commit();say(S.images.length+' screenshot'+(S.images.length>1?'s':'')+' added — tap one to place it');};
+      /* aimed at one device (its quick "screen" button): it goes there; otherwise the first pictures fill empty devices in order */
+      let to=o.to!=null?o.to:idx<S.slots.length?idx:null;
+      if(to!=null&&S.slots[to])Object.assign(S.slots[to],{img:idx,clip:null,lot:null,ix:0,iy:0,iscale:1});
+      renderShots();sync();commit();say(to!=null?'Screenshot on device '+(to+1):S.images.length+' screenshots — tap one, then a device, to place it');};
     im.src=url;
   });
+}
+/* ---------- landscape: turn one device, every device, or let wide screenshots do it ---------- */
+/* the shape of what is on a device's screen: 'w' wide, 't' tall, 's' about square; null while unknown */
+function mediaClass(sl){const m=screenSrc(sl);if(!m||!m.el||!m.w||!m.h)return null;const r=m.w/m.h;return r>1.08?'w':r<1/1.08?'t':'s'}
+/* should this device face sideways for that shape? (an open foldable is wider than tall, so it turns the other way) */
+function wantLand(sl,cls){if(cls==='s')return null;const g=geo(devOf(sl));return (cls==='w')===(g.sh>=g.sw)}
+const landLabel=(sl)=>landOf(sl)?'landscape':'portrait';
+/* runs inside sync(): a device turns only when the shape of its screen changes, so a manual turn is never undone behind your back */
+/* what kind of screen a picture comes from, by shape and size: an exact device match first, then phone / tablet / computer */
+const devClass=d=>d.k==='phone'?'phone':d.k==='tab'?'tablet':d.k==='watch'?'watch':'computer';
+function suggestDev(sl){
+  const m=screenSrc(sl);if(!m||!m.el||!m.w||!m.h)return null;
+  const cur=devOf(sl),lo=Math.min(m.w,m.h),hi=Math.max(m.w,m.h),r=lo/hi,wide=m.w>m.h;
+  const ratio=d=>Math.min(d.pw,d.ph)/Math.max(d.pw,d.ph);
+  /* close enough to the current device (a few percent of crop): nothing to suggest */
+  if(Math.abs(ratio(cur)-r)/r<.04)return null;
+  const exact=DEV.filter(d=>d.pw&&d.k!=='watch'&&Math.abs(ratio(d)-r)/r<.006&&(d.k==='phone'||d.k==='tab'||wide));
+  let cls=r<.62?'phone':r<=.8&&hi>=1400?'tablet':wide&&r>=.5&&r<=.78&&hi>=1100?'computer':null;
+  if(exact.length){const same=exact.find(d=>d.g===cur.g)||exact.find(d=>devClass(d)===devClass(cur));if(same)return same===cur?null:same;cls=devClass(exact[0]);if(cls!==devClass(cur))return exact[0]}
+  if(!cls||cls===devClass(cur))return null;
+  return DEV.find(d=>d.id===({phone:'i16p',tablet:'ip13',computer:'mbp14'})[cls]);
+}
+/* runs inside sync(): a device turns only when the shape of its screen changes, so a manual turn is never undone behind your back */
+function autoTurn(){
+  if(S.land){S.slots.forEach(sl=>{sl.land=sl.land?0:1});S.land=0}
+  const turned=[];let tip=null;
+  S.slots.forEach((sl,i)=>{
+    if(sl.hidden)return;
+    const cls=mediaClass(sl);if(!cls)return;
+    const d=devOf(sl),key=cls+(turnable(d)?1:0);
+    if(sl.am===key)return;
+    const fresh=sl.am==null||sl.am[0]!==cls;sl.am=key;
+    if(fresh&&!tip){const sg=suggestDev(sl);if(sg)tip={i,d:sg}}
+    if(!TURN.auto||!turnable(d))return;
+    const w=wantLand(sl,cls);if(w==null)return;
+    const want=w?1:0;if((sl.land?1:0)!==want){sl.land=want;turned.push(i)}
+  });
+  if(!turned.length&&!tip)return;
+  /* one device on a portrait canvas: turn the canvas too, so the device is not tiny */
+  let ratio=null;
+  const vis=S.slots.filter(x=>!x.hidden);
+  if(turned.length&&vis.length===1&&!S.target&&!S.store.on){
+    const sl=vis[0],to=landOf(sl)?{1:4,3:2}[S.ratio]:(S.ratioWas!=null&&{4:1,2:3}[S.ratio]===S.ratioWas?S.ratioWas:null);
+    if(to!=null&&to!==S.ratio){ratio={from:S.ratio};if(landOf(sl))S.ratioWas=S.ratio;else S.ratioWas=null;S.ratio=to}
+  }
+  const acts=[],parts=[];
+  if(tip){
+    const same=devClass(tip.d)===devClass(devOf(S.slots[tip.i]));
+    parts.push(same?'Sized for '+tip.d.n:'Looks like '+(devClass(tip.d)==='computer'?'a desktop':devClass(tip.d)==='tablet'?'a tablet':'a phone')+' screen');
+    acts.push({label:'Use '+tip.d.n,fn:()=>{const x=S.slots[tip.i];if(!x)return;setDev(x,tip.d.id);x.am=null;S.sel=tip.i;sync();commit();say(tip.d.n+' → device '+(tip.i+1))}});
+  }
+  if(turned.length){
+    const one=turned.length===1,L=landOf(S.slots[turned[0]]);
+    parts.push((one?(S.slots.length>1?'device '+(turned[0]+1)+' turned':'turned'):turned.length+' devices turned')+' to '+(L?'landscape':'portrait')+(ratio?', canvas '+RAT[S.ratio][0]:''));
+    acts.push({label:L?'Keep portrait':'Keep landscape',fn:()=>{turned.forEach(i=>{const x=S.slots[i];if(x)x.land=x.land?0:1});if(ratio){S.ratio=ratio.from;S.ratioWas=null}sync();commit();say('Kept as it was')}});
+  }
+  const t=parts.join(' · ');
+  TURN.note={text:t.charAt(0).toUpperCase()+t.slice(1),act:acts};
+  setTimeout(()=>{if(TURN.note)say('')},80);
+}
+function turnDevice(i){
+  const sl=S.slots[i];if(!sl)return;
+  if(!turnable(devOf(sl)))return say(devOf(sl).n+' only stands one way');
+  sl.land=landOf(sl)?((S.land?1:0)):(S.land?0:1);
+  sync();commit();say('Device '+(i+1)+' · '+landLabel(sl));
+}
+function turnAll(){
+  const tv=S.slots.filter(sl=>!sl.hidden&&turnable(devOf(sl)));if(!tv.length)return say('None of these devices turn');
+  const to=tv.some(sl=>!landOf(sl));S.slots.forEach(sl=>{if(turnable(devOf(sl)))sl.land=to?1:0});S.land=0;
+  sync();commit();say(to?'Every device turned to landscape':'Every device back to portrait');
 }
 function removeShot(i){
   S.images.splice(i,1);
@@ -143,6 +234,19 @@ function removeShot(i){
 }
 $('#addShot').onclick=()=>$('#file').click();
 $('#fabAdd').onclick=()=>$('#file').click();
+/* quick actions for the selected device, in the stage's title bar: one tap instead of hunting through the panels */
+$('#abTitle').onclick=()=>{openTab('devices');const q=$('#devSearch');if(q&&!matchMedia('(pointer: coarse)').matches)q.focus();say('Pick a device for device '+(S.sel+1))};
+$('#qaScreen').onclick=()=>$('#qaFile').click();
+$('#qaFile').onchange=e=>{const f=[...e.target.files];e.target.value='';if(f.length)addImages(f.slice(0,1),{to:S.sel})};
+$('#qaTurn').onclick=()=>turnDevice(S.sel);
+$('#qaDup').onclick=()=>$('#dupLayer').click();
+$('#qaDel').onclick=()=>$('#delLayer').click();
+function quickSync(){
+  const sl=S.slots[S.sel],d=devOf(sl),t=$('#qaTurn');
+  t.disabled=!turnable(d);t.classList.toggle('on',landOf(sl));t.setAttribute('aria-pressed',landOf(sl)?'true':'false');
+  t.title=turnable(d)?(landOf(sl)?'Back to portrait (R)':'Turn to landscape (R)'):d.n+' only stands one way';
+  $('#qaDel').disabled=S.slots.length<=1;
+}
 $('#file').onchange=e=>{addImages(e.target.files);e.target.value=''};
 $('#shotAll').onclick=()=>{if(!S.images.length)return say('Add screenshots first');S.slots.forEach((s,i)=>s.img=i%S.images.length);sync();commit();say('Screenshots applied to all devices')};
 /* ---------- capture a website (or load an image link) and fit it to every device ---------- */
@@ -230,6 +334,10 @@ $('#abBody').addEventListener('wheel',e=>{
 },{passive:false});
 $('#abZoom').onclick=()=>setView(1,0,0);
 addEventListener('resize',()=>setView(VIEW.z,VIEW.x,VIEW.y));
+/* turning the phone: a pan or zoom made for the old shape makes no sense in the new one, so the preview fits again */
+{const mq=matchMedia(SIDEWAYS_MQ),turned=()=>{document.body.classList.toggle('sideways',mq.matches);setView(1,0,0);render()};
+  mq.addEventListener?mq.addEventListener('change',turned):mq.addListener(turned);document.body.classList.toggle('sideways',mq.matches);
+  if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener('change',()=>setTimeout(()=>{setView(1,0,0);render()},120))}
 
 /* ---------- live website inside the selected device (2D view) ---------- */
 const LIVESITE={on:false,slot:0,url:'',dev:'',el:null};
@@ -254,7 +362,7 @@ function placeLive(){
   layer.style.left=(cv.offsetLeft+F.ox)+'px';layer.style.top=(cv.offsetTop+F.oy)+'px';
   layer.style.width=cv.width*F.s+'px';layer.style.height=cv.height*F.s+'px';
   layer.style.transformOrigin=(-F.ox)+'px '+(-F.oy)+'px';
-  const d=devOf(sl),g=geo(d),key=d.id+'|'+LIVESITE.url;
+  const d=devOf(sl),g=geo(d),Ld=!!b.land,key=d.id+'|'+LIVESITE.url+'|'+Ld;
   if(LIVESITE.dev!==key){
     LIVESITE.dev=key;layer.innerHTML='';
     const wrap=document.createElement('div');wrap.className='lv-dev';
@@ -263,6 +371,8 @@ function placeLive(){
     fr.src=LIVESITE.url;fr.title='Live website';fr.setAttribute('allow','clipboard-read; clipboard-write; fullscreen');
     fr.setAttribute('referrerpolicy','no-referrer');
     Object.assign(fr.style,{left:sx+'px',top:sy+'px',width:g.sw+'px',height:g.sh+'px',borderRadius:d.round?'50%':(d.k==='browser'?'0 0 '+d.rs+'px '+d.rs+'px':d.rs+'px')});
+    /* a device turned sideways gets a landscape page, turned back upright inside the screen */
+    if(Ld)Object.assign(fr.style,{left:(sx+(g.sw-g.sh)/2)+'px',top:(sy+(g.sh-g.sw)/2)+'px',width:g.sh+'px',height:g.sw+'px',transform:'rotate(90deg)'});
     wrap.append(fr);
     const hw=(x,y,w,h,r)=>{const e=document.createElement('div');e.className='lv-hw';Object.assign(e.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px',borderRadius:r});wrap.append(e)};
     if(d.cam==='island')hw(-g.sw*.15,sy+11,g.sw*.3,g.sw*.085,g.sw*.045+'px');
@@ -271,7 +381,7 @@ function placeLive(){
     layer.append(wrap);LIVESITE.el=wrap;
   }
   /* same transform the canvas uses for this device: translate → rotate → scale (canvas px → CSS px) */
-  LIVESITE.el.style.transform='scale('+F.s+') translate('+b.cx+'px,'+b.cy+'px) rotate('+b.a+'rad) scale('+b.f+')';
+  LIVESITE.el.style.transform='scale('+F.s+') translate('+b.cx+'px,'+b.cy+'px) rotate('+(b.a+(Ld?-Math.PI/2:0))+'rad) scale('+b.f+')';
 }
 $('#abLive').onclick=()=>stopLive();
 /* ---- freeze: turn the live page into a normal screenshot on the device ---- */

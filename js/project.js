@@ -6,7 +6,7 @@
 const TOUR=[
   {t:'Welcome to ស៊ុម Suum',x:'Turn a screenshot into a polished device mockup, GIF, video or store listing. Everything stays in your browser.',target:null,sample:true},
   {t:'Add your screenshot',x:'Tap the + button, drop a file on the preview, or paste a link in the Screens tab. Pick a device in the Devices tab first if you like.',
-    target:()=>matchMedia('(max-width:860px)').matches?$('#mAdd'):$('#drop')},
+    target:()=>matchMedia(PHONE_MQ).matches?$('#mAdd'):$('#drop')},
   {t:'Style it, then export',x:'Use the tabs to change colours, stickers, 3D, motion and more. When you are happy, Export is at the top right.',target:()=>$('#expTop')}
 ];
 let tourI=0,tourHl=null;

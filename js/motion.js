@@ -111,14 +111,14 @@ function clipEl(url){
   const v=document.createElement('video');v.muted=true;v.defaultMuted=true;v.loop=true;v.playsInline=true;v.preload='auto';
   v.setAttribute('muted','');v.setAttribute('playsinline','');v.src=url;return v;
 }
-function addClip(file){
+function addClip(file,to){
   const url=URL.createObjectURL(file),v=clipEl(url);let done=false;
   v.onloadeddata=()=>{
     if(done)return;done=true;
     S.clips.push({name:file.name||'Recording',url,blob:file,el:v});
-    const sl=S.slots[S.sel];sl.clip=S.clips.length-1;sl.img=null;sl.lot=null;sl.ix=0;sl.iy=0;sl.iscale=1;
+    const i=to!=null&&S.slots[to]?to:S.sel,sl=S.slots[i];sl.clip=S.clips.length-1;sl.img=null;sl.lot=null;sl.ix=0;sl.iy=0;sl.iscale=1;
     v.play().catch(()=>{});renderClips();sync();commit();
-    say('Screen recording playing on device '+(S.sel+1)+' · '+fmtSec(v.duration));
+    say('Screen recording playing on device '+(i+1)+' · '+fmtSec(v.duration));
   };
   v.onerror=()=>{if(!done)say('This browser can’t play that video. Try an MP4 (H.264) or WebM file')};
 }

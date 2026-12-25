@@ -3,6 +3,12 @@
 /* ==========================================================================
    STATE
    ========================================================================== */
+/* the phone layout (bottom tabs) is used on narrow screens and on phones held sideways; keep in step with css/app.css */
+const PHONE_MQ='(max-width:860px),(orientation:landscape) and (max-height:500px) and (max-width:1000px)';
+const SIDEWAYS_MQ='(orientation:landscape) and (max-height:500px) and (max-width:1000px)';
+/* landscape: TURN.auto turns a device when its screen gets wider than tall; TURN.note is a pending message for the next pop-up */
+const TURN={auto:true,note:null};
+try{TURN.auto=localStorage.getItem('fk-autoturn')!=='0'}catch(_){}
 const slot=(dev='i16p')=>({dev,finish:0,custom:null,crop:null,sbar:0,rsx:1,lot:null,clip:null,img:null,x:0,y:0,s:1,r:0,live:'clock',ix:0,iy:0,iscale:1,hidden:0,ry:0,rx:0,rz:0});
 function preset(n){
   const sets={

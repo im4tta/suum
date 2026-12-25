@@ -88,6 +88,10 @@ function screenSrc(sl){
   if(cl&&cl.el)return cl.el.readyState>=2&&cl.el.videoWidth?{el:cl.el,w:cl.el.videoWidth,h:cl.el.videoHeight}:{el:null};
   return null;
 }
+/* landscape: phones and tablets can turn sideways, each on its own (sl.land).
+   S.land is the old scene-wide flip; it still turns everything until sync() folds it into the devices. */
+const turnable=d=>!!d&&(d.k==='phone'||d.k==='tab');
+const landOf=sl=>!!sl&&turnable(devOf(sl))&&!!((sl.land?1:0)^(S.land?1:0));
 function drawDevice(c,d,sl,f,K,t){
   const g=geo(d), x=-g.W/2, y=-g.H/2+g.pt, col=finOf(sl)[1], dk=S.dark, sh=S.noShadow?0:S.shadow;
   const screenX=x+d.b, screenY=y+d.b+g.top, sw=g.sw, shh=g.sh;
@@ -159,20 +163,25 @@ function drawDevice(c,d,sl,f,K,t){
   /* screen */
   const rr=(d.rs||0)*(sl.rsx||1);
   c.save();c.beginPath();c.roundRect(screenX,screenY,sw,shh,d.k==='browser'?[0,0,rr,rr]:rr);c.clip();
+  /* a device turned sideways shows its screen the right way up: the content is turned back by a quarter turn */
+  const L=landOf(sl);let ax=screenX,ay=screenY,aw=sw,ah=shh;
+  c.save();
+  if(L){c.translate(screenX+sw/2,screenY+shh/2);c.rotate(Math.PI/2);aw=shh;ah=sw;ax=-aw/2;ay=-ah/2}
   const img=screenSrc(sl);
-  if(img&&!img.el){c.fillStyle='#000';c.fillRect(screenX,screenY,sw,shh)}
+  if(img&&!img.el){c.fillStyle='#000';c.fillRect(ax,ay,aw,ah)}
   else if(img){
     const iw=img.w,ih=img.h,cr=sl.crop||[0,0,0,0];
     const cx0=iw*cr[3],cy0=ih*cr[0],cw=Math.max(8,iw*(1-cr[1]-cr[3])),ch=Math.max(8,ih*(1-cr[0]-cr[2]));
-    const s=(S.fit?Math.min:Math.max)(sw/cw,shh/ch)*(sl.iscale||1);
+    const s=(S.fit?Math.min:Math.max)(aw/cw,ah/ch)*(sl.iscale||1);
     c.imageSmoothingQuality='high';
-    c.drawImage(img.el,cx0,cy0,cw,ch,screenX+(sw-cw*s)/2+(sl.ix||0)*sw,screenY+(shh-ch*s)/2+(sl.iy||0)*shh,cw*s,ch*s);
+    c.drawImage(img.el,cx0,cy0,cw,ch,ax+(aw-cw*s)/2+(sl.ix||0)*aw,ay+(ah-ch*s)/2+(sl.iy||0)*ah,cw*s,ch*s);
   } else if(sl.lot!=null&&S.lotties[sl.lot]){
-    c.fillStyle=dk?'#0d1424':'#f4f6fb';c.fillRect(screenX,screenY,sw,shh);
-    const lw=Math.min(1100,Math.max(128,Math.round(sw*f*K/64)*64)),fc=lotFrame(sl.lot,lw,Math.round(lw*shh/sw),t);
-    if(fc)c.drawImage(fc,screenX,screenY,sw,shh);
-  } else liveContent(c,screenX,screenY,sw,shh,sl.live,t,dk);
-  if(sl.sbar&&d.k!=='browser'&&d.k!=='laptop'&&d.k!=='monitor')drawStatusBar(c,screenX,screenY,sw,sl.sbar,d);
+    c.fillStyle=dk?'#0d1424':'#f4f6fb';c.fillRect(ax,ay,aw,ah);
+    const lw=Math.min(1100,Math.max(128,Math.round(aw*f*K/64)*64)),fc=lotFrame(sl.lot,lw,Math.round(lw*ah/aw),t);
+    if(fc)c.drawImage(fc,ax,ay,aw,ah);
+  } else liveContent(c,ax,ay,aw,ah,sl.live,t,dk);
+  if(sl.sbar&&d.k!=='browser'&&d.k!=='laptop'&&d.k!=='monitor')drawStatusBar(c,ax,ay,aw,sl.sbar,d,L);
+  c.restore();
 
   /* details on screen */
   if(d.fold){const gr=c.createLinearGradient(screenX+sw/2-12,0,screenX+sw/2+12,0);gr.addColorStop(0,'transparent');gr.addColorStop(.5,'rgba(0,0,0,.30)');gr.addColorStop(1,'transparent');c.fillStyle=gr;c.fillRect(screenX+sw/2-12,screenY,24,shh)}
@@ -204,9 +213,9 @@ function drawDevice(c,d,sl,f,K,t){
 }
 
 /* generic status bar (time, signal, wifi, battery) drawn over the top of a phone or tablet screen */
-function drawStatusBar(c,x,y,w,mode,d){
-  const col=mode===2?'#111214':'#ffffff',island=d.cam==='island',fs=Math.max(10,w*(d.k==='tab'?.018:.04));
-  const cy=y+fs*(island?1.55:1.2),pad=w*(d.k==='tab'?.03:island?.085:.05);
+function drawStatusBar(c,x,y,w,mode,d,land){
+  const col=mode===2?'#111214':'#ffffff',island=d.cam==='island'&&!land,fs=Math.max(10,w*(d.k==='tab'||land?.018:.04));
+  const cy=y+fs*(island?1.55:1.2),pad=w*(d.k==='tab'?.03:land?.06:island?.085:.05);
   c.save();c.fillStyle=col;c.strokeStyle=col;c.lineCap='round';c.lineJoin='round';
   c.font='600 '+fs*1.12+'px Inter,system-ui,sans-serif';c.textBaseline='middle';c.textAlign='left';
   c.fillText('9:41',x+pad+(island?w*.025:0),cy);
@@ -759,9 +768,9 @@ function drawDevice3D(c,W,H,K,t,sl,d,g,f,cx,cy,staggerAlpha){
     oc.drawImage(fi,-fw/2,by-fh/2,fw,fh);
   }
   S.noShadow=oldNo;S._3d=0;
-  const pw=(S.land?g.H:g.W)*f,ph=(S.land?g.W:g.H)*f;
+  const Ld=landOf(sl),pw=(Ld?g.H:g.W)*f,ph=(Ld?g.W:g.H)*f;
   const P=Math.max(pw,ph)*(6-5*S.d3.depth/100);
-  const R=rot3(sl,S.land);
+  const R=rot3(sl,Ld);
   const {M,front}=buildDeviceMesh(d,sl,g,off,q);
   const proj=([x,y,z])=>{const p=R(x*f,y*f,z*f),zz=Math.max(-P*.9,p[2]),k=P/(P+zz);return{x:cx+p[0]*k,y:cy+p[1]*k,z:zz}};
   const fp=front.map(proj);
@@ -801,7 +810,7 @@ function drawScene(c,W,H,K,t){
     const list=S.slots.map((sl,i)=>{
       if(sl.hidden)return null;
       const d=DEV.find(z=>z.id===sl.dev)||DEV[0],g=geo(d);
-      const bw=S.land?g.H:g.W,bh=S.land?g.W:g.H,P=Math.max(W,H);
+      const Ld=landOf(sl),bw=Ld?g.H:g.W,bh=Ld?g.W:g.H,P=Math.max(W,H);
       const z=[[-bw/2,-bh/2],[bw/2,-bh/2],[bw/2,bh/2],[-bw/2,bh/2]]
         .reduce((a,[u,v])=>a+project3(u,v,0,0,P,sl).z,0)/4;
       return{i,z};
@@ -809,24 +818,25 @@ function drawScene(c,W,H,K,t){
     list.sort((a,b)=>a.z-b.z);
     list.forEach(o=>{
       const i=o.i,sl=S.slots[i],d=DEV.find(z=>z.id===sl.dev)||DEV[0],g=geo(d);
-      const bw=S.land?g.H:g.W,bh=S.land?g.W:g.H;
+      const Ld=landOf(sl),bw=Ld?g.H:g.W,bh=Ld?g.W:g.H;
       const f=Math.min(STA.w*STA.fill/bw,STA.h*STA.fill/bh)*sl.s;
       const cx=STA.cx+sl.x*STA.w,cy=STA.cy+sl.y*STA.h;
       const al=m.active&&m.stagger?Math.max(0,Math.min(1,(p-i*.07)/.28)):null;
       const box=drawDevice3D(c,W,H,K,t,sl,d,g,f,cx,cy,al);
-      S.boxes[i]={cx:box.cx,cy:box.cy,w:box.w,h:box.h,a:0};
+      S.boxes[i]={cx:box.cx,cy:box.cy,w:box.w,h:box.h,a:0,land:Ld};
     });
     if(glOK){c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(GL.c,0,0);c.restore()}
   }else{
   S.slots.forEach((sl,i)=>{
     if(sl.hidden){S.boxes[i]=null;return}
     const d=DEV.find(z=>z.id===sl.dev)||DEV[0], g=geo(d);
-    const bw=S.land?g.H:g.W, bh=S.land?g.W:g.H;
+    const Ld=landOf(sl),bw=Ld?g.H:g.W, bh=Ld?g.W:g.H;
     const f=Math.min(STA.w*STA.fill/bw,STA.h*STA.fill/bh)*sl.s;
     const cx=STA.cx+sl.x*STA.w, cy=STA.cy+sl.y*STA.h, rot=sl.r*Math.PI/180;
-    const a=rot+(S.land?-Math.PI/2:0);
+    /* the selection box is already sized for the turned device, so its angle is just the device's own tilt */
+    const a=rot;
     c.save();c.translate(cx,cy);c.rotate(rot);
-    if(S.land)c.rotate(-Math.PI/2);
+    if(Ld)c.rotate(-Math.PI/2);
     if(m.active&&m.stagger){const sp=Math.max(0,Math.min(1,(p-i*.07)/.28));c.globalAlpha=sp;c.translate(0,(1-sp)*bh*.12)}
     c.scale(f,f);
     drawDevice(c,d,sl,f,K,t);
@@ -837,11 +847,11 @@ function drawScene(c,W,H,K,t){
     }
     c.restore();
     if(S.bgMedia.reflect>0){
-      c.save();c.translate(cx,cy);c.rotate(rot);if(S.land)c.rotate(-Math.PI/2);
+      c.save();c.translate(cx,cy);c.rotate(rot);if(Ld)c.rotate(-Math.PI/2);
       c.translate(0,(bh*f)/2+8);c.scale(f,-f);c.globalAlpha=S.bgMedia.reflect/100*.42;
       drawDevice(c,d,sl,f,K,t);c.restore();
     }
-    S.boxes[i]={cx,cy,w:bw*f,h:bh*f,a,f};
+    S.boxes[i]={cx,cy,w:bw*f,h:bh*f,a,f,land:Ld};
   });
   }
   if(S.bgMedia.reflect>0&&!S.tr){

@@ -69,6 +69,8 @@ const DEV=[
  {id:'gw9',  g:'Wearables',n:'Galaxy Watch9',       w:420,h:420,b:16,rb:210,rs:184,cam:'dot',k:'watch',round:1},
  {id:'pw5',  g:'Wearables',n:'Pixel Watch 5',       w:420,h:420,b:16,rb:210,rs:184,cam:'dot',k:'watch',round:1}
 ];
+/* the screen size each device reports (CSS points), kept before the real-proportion pass reshapes w and h: used to recognise screenshots */
+DEV.forEach(d=>{d.pw=d.w;d.ph=d.h});
 
 const FINISH=[
  ['Natural Titanium','#92908A'],['Desert Titanium','#B9A48C'],['Black Titanium','#363638'],

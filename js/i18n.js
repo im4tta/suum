@@ -94,13 +94,49 @@ const KM={
  'Add your screenshot':'បន្ថែមរូបថតអេក្រង់របស់អ្នក','Tap the + button, drop a file on the preview, or paste a link in the Screens tab. Pick a device in the Devices tab first if you like.':'ចុចប៊ូតុង + ទម្លាក់ឯកសារលើផ្ទាំងមើល ឬបិទភ្ជាប់តំណក្នុងផ្ទាំងអេក្រង់។ អ្នកអាចជ្រើសឧបករណ៍ក្នុងផ្ទាំងឧបករណ៍ជាមុន។',
  'Style it, then export':'តុបតែង រួចនាំចេញ','Use the tabs to change colours, stickers, 3D, motion and more. When you are happy, Export is at the top right.':'ប្រើផ្ទាំងដើម្បីប្តូរពណ៌ ស្ទីកគ័រ 3D ចលនា និងច្រើនទៀត។ ពេលពេញចិត្ត ចុចនាំចេញនៅខាងលើស្តាំ។',
  'Skip':'រំលង','Next':'បន្ទាប់','Done':'រួចរាល់','Try a sample scene':'សាកល្បងឈុតគំរូ','Show the guide again':'បង្ហាញការណែនាំម្តងទៀត','Sample scene loaded':'បានផ្ទុកឈុតគំរូ',
- 'Device applied':'បានអនុវត្តឧបករណ៍','layout':'ប្លង់','nudge':'រុញ','focus':'មើលពេញ','undo':'មិនធ្វើវិញ','Finish applied to all devices':'បានអនុវត្តពណ៌ទៅគ្រប់ឧបករណ៍','Auto-styled from screenshot colours':'បានរចនាស្វ័យប្រវត្តិតាមពណ៌រូបថត'
+ 'Device applied':'បានអនុវត្តឧបករណ៍','layout':'ប្លង់','nudge':'រុញ','focus':'មើលពេញ','undo':'មិនធ្វើវិញ','Finish applied to all devices':'បានអនុវត្តពណ៌ទៅគ្រប់ឧបករណ៍','Auto-styled from screenshot colours':'បានរចនាស្វ័យប្រវត្តិតាមពណ៌រូបថត',
+ 'Auto-rotate for wide screens':'បង្វិលស្វ័យប្រវត្តិសម្រាប់អេក្រង់ទទឹង',
+ 'When a screenshot or recording is wider than tall, its phone or tablet turns sideways':'ពេលរូបថត ឬវីដេអូអេក្រង់ទទឹងជាងកម្ពស់ ទូរស័ព្ទ ឬថេប្លេតរបស់វានឹងបង្វិលទៅផ្ដេក',
+ 'Keep portrait':'រក្សាបញ្ឈរ',
+ 'Keep landscape':'រក្សាផ្ដេក',
+ 'Kept as it was':'បានរក្សាដូចដើម',
+ 'Every device turned to landscape':'គ្រប់ឧបករណ៍បានបង្វិលទៅផ្ដេក',
+ 'Every device back to portrait':'គ្រប់ឧបករណ៍ត្រឡប់ទៅបញ្ឈរវិញ',
+ 'None of these devices turn':'គ្មានឧបករណ៍ណាមួយអាចបង្វិលបានទេ',
+ 'Wide screenshots turn their device to landscape':'រូបថតអេក្រង់ទទឹងនឹងបង្វិលឧបករណ៍ទៅផ្ដេក',
+ 'Devices keep the way they face':'ឧបករណ៍រក្សាទិសដៅដដែល',
+ 'Change this device':'ប្តូរឧបករណ៍នេះ',
+ 'Change the selected device':'ប្តូរឧបករណ៍ដែលបានជ្រើស',
+ 'New screen for this device':'អេក្រង់ថ្មីសម្រាប់ឧបករណ៍នេះ',
+ 'Put a screenshot on this device':'ដាក់រូបថតអេក្រង់លើឧបករណ៍នេះ',
+ 'Landscape / portrait (R)':'ផ្ដេក / បញ្ឈរ (R)',
+ 'Turn this device':'បង្វិលឧបករណ៍នេះ',
+ 'Turn to landscape (R)':'បង្វិលទៅផ្ដេក (R)',
+ 'Back to portrait (R)':'ត្រឡប់ទៅបញ្ឈរ (R)',
+ 'Duplicate this device':'ចម្លងឧបករណ៍នេះ',
+ 'Remove this device':'ដកឧបករណ៍នេះចេញ',
+ 'Selected device':'ឧបករណ៍ដែលបានជ្រើស',
+ 'Recent':'ថ្មីៗ',
+ 'Turn every device':'បង្វិលគ្រប់ឧបករណ៍',
+ 'Turn selected device':'បង្វិលឧបករណ៍ដែលបានជ្រើស',
+ 'Looks like a desktop screen':'មើលទៅដូចអេក្រង់កុំព្យូទ័រ',
+ 'Looks like a tablet screen':'មើលទៅដូចអេក្រង់ថេប្លេត',
+ 'Looks like a phone screen':'មើលទៅដូចអេក្រង់ទូរស័ព្ទ',
 };
 const KM_GROUP={'Phones':'ទូរស័ព្ទ','Foldables':'ទូរស័ព្ទបត់','Tablets':'ថេប្លេត','Computers':'កុំព្យូទ័រ','Wearables':'ឧបករណ៍ពាក់','Web':'គេហទំព័រ'};
 const KM_RULES=[
  [/^Shot (\d+)$/,(m)=>'ឈុតថត '+m[1]],
  [/^(Text|Arrow|Badge|Highlight|Spotlight|Blur) (\d+) of (\d+)$/,(m)=>({Text:'អត្ថបទ',Arrow:'ព្រួញ',Badge:'លេខសម្គាល់',Highlight:'បន្លិច',Spotlight:'ពន្លឺផ្តោត',Blur:'ព្រិល'}[m[1]])+' '+m[2]+' ក្នុងចំណោម '+m[3]],
  [/^(Phones|Foldables|Tablets|Computers|Wearables|Web)\s+·\s+(\d+)$/i,(m)=>(KM_GROUP[m[1][0].toUpperCase()+m[1].slice(1).toLowerCase()]||m[1])+' · '+m[2]],
+ [/^Landscape · device (\d+)$/,(m)=>'ផ្ដេក · ឧបករណ៍ '+m[1]],
+ [/^(?:Device (\d+) turned|(\d+) devices turned|Turned) to (landscape|portrait)(?:, canvas (.+))?$/i,(m)=>(m[1]?'ឧបករណ៍ '+m[1]+' បានបង្វិល':m[2]?'ឧបករណ៍ '+m[2]+' បានបង្វិល':'បានបង្វិល')+'ទៅ'+(m[3].toLowerCase()==='landscape'?'ផ្ដេក':'បញ្ឈរ')+(m[4]?' ផ្ទាំង '+m[4]:'')],
+ [/^Device (\d+) · (landscape|portrait)$/,(m)=>'ឧបករណ៍ '+m[1]+' · '+(m[2]==='landscape'?'ផ្ដេក':'បញ្ឈរ')],
+ [/^Screenshot on device (\d+)$/,(m)=>'រូបថតអេក្រង់លើឧបករណ៍ '+m[1]],
+ [/^(\d+) screenshots — tap one, then a device, to place it$/,(m)=>'រូបថតអេក្រង់ '+m[1]+' — ចុចមួយ រួចចុចឧបករណ៍ ដើម្បីដាក់'],
+ [/^Pick a device for device (\d+)$/,(m)=>'ជ្រើសឧបករណ៍សម្រាប់ឧបករណ៍ '+m[1]],
+ [/^([^·]+) only stands one way$/,(m)=>m[1]+' មានទិសដៅតែមួយ'],
+ [/^Sized for ([^·]+)$/,(m)=>'ទំហំសម្រាប់ '+m[1]],
+ [/^Use ([^·]+)$/,(m)=>'ប្រើ '+m[1]],
  [/^(.+?)\s+·\s+device (\d+)$/i,(m)=>m[1]+' · ឧបករណ៍ '+m[2]],
  [/^Search (\d+) devices…$/,(m)=>'ស្វែងរក '+m[1]+' ឧបករណ៍…'],
  [/^Showing on device (\d+)$/,(m)=>'កំពុងបង្ហាញលើឧបករណ៍ '+m[1]],
@@ -124,6 +160,8 @@ function trKm(text){
   const t=text.trim();if(!t)return null;
   if(KM[t])return text.replace(t,KM[t]);
   for(const [re,fn] of KM_RULES){const m=t.match(re);if(m)return text.replace(t,fn(m))}
+  /* a pop-up made of several messages joined by " · ": translate each piece that has a translation */
+  if(t.includes(' · ')){let hit=false;const out=t.split(' · ').map(p=>{const r=trKm(p);if(r!=null){hit=true;return r}return p}).join(' · ');if(hit)return text.replace(t,out)}
   return null;
 }
 const I18N={orig:new WeakMap(),attrs:['title','placeholder','aria-label'],busy:false,obs:null};
