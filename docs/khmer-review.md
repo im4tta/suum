@@ -2,7 +2,7 @@
 
 The app's Khmer interface was written by an AI and has **not** been checked by a native speaker.
 Please read each row, and in the last column write a better wording (or "ok").
-330 strings. Product names, device names, finish names and text drawn inside scenes stay in English on purpose.
+356 strings. Product names, device names, finish names and text drawn inside scenes stay in English on purpose.
 
 Some labels are built from patterns (for example "Added Heart" or "Look: Studio"); the pattern text is in the table below the main one.
 
@@ -338,5 +338,31 @@ Some labels are built from patterns (for example "Added Heart" or "Look: Studio"
 | undo | មិនធ្វើវិញ |  |
 | Finish applied to all devices | បានអនុវត្តពណ៌ទៅគ្រប់ឧបករណ៍ |  |
 | Auto-styled from screenshot colours | បានរចនាស្វ័យប្រវត្តិតាមពណ៌រូបថត |  |
+| Auto-rotate for wide screens | បង្វិលស្វ័យប្រវត្តិសម្រាប់អេក្រង់ទទឹង |  |
+| When a screenshot or recording is wider than tall, its phone or tablet turns sideways | ពេលរូបថត ឬវីដេអូអេក្រង់ទទឹងជាងកម្ពស់ ទូរស័ព្ទ ឬថេប្លេតរបស់វានឹងបង្វិលទៅផ្ដេក |  |
+| Keep portrait | រក្សាបញ្ឈរ |  |
+| Keep landscape | រក្សាផ្ដេក |  |
+| Kept as it was | បានរក្សាដូចដើម |  |
+| Every device turned to landscape | គ្រប់ឧបករណ៍បានបង្វិលទៅផ្ដេក |  |
+| Every device back to portrait | គ្រប់ឧបករណ៍ត្រឡប់ទៅបញ្ឈរវិញ |  |
+| None of these devices turn | គ្មានឧបករណ៍ណាមួយអាចបង្វិលបានទេ |  |
+| Wide screenshots turn their device to landscape | រូបថតអេក្រង់ទទឹងនឹងបង្វិលឧបករណ៍ទៅផ្ដេក |  |
+| Devices keep the way they face | ឧបករណ៍រក្សាទិសដៅដដែល |  |
+| Change this device | ប្តូរឧបករណ៍នេះ |  |
+| Change the selected device | ប្តូរឧបករណ៍ដែលបានជ្រើស |  |
+| New screen for this device | អេក្រង់ថ្មីសម្រាប់ឧបករណ៍នេះ |  |
+| Put a screenshot on this device | ដាក់រូបថតអេក្រង់លើឧបករណ៍នេះ |  |
+| Landscape / portrait (R) | ផ្ដេក / បញ្ឈរ (R) |  |
+| Turn this device | បង្វិលឧបករណ៍នេះ |  |
+| Turn to landscape (R) | បង្វិលទៅផ្ដេក (R) |  |
+| Back to portrait (R) | ត្រឡប់ទៅបញ្ឈរ (R) |  |
+| Duplicate this device | ចម្លងឧបករណ៍នេះ |  |
+| Remove this device | ដកឧបករណ៍នេះចេញ |  |
+| Recent | ថ្មីៗ |  |
+| Turn every device | បង្វិលគ្រប់ឧបករណ៍ |  |
+| Turn selected device | បង្វិលឧបករណ៍ដែលបានជ្រើស |  |
+| Looks like a desktop screen | មើលទៅដូចអេក្រង់កុំព្យូទ័រ |  |
+| Looks like a tablet screen | មើលទៅដូចអេក្រង់ថេប្លេត |  |
+| Looks like a phone screen | មើលទៅដូចអេក្រង់ទូរស័ព្ទ |  |
 
 Regenerate this file with `node docs/make-khmer-table.js` after changing the dictionary (`const KM` in js/i18n.js).

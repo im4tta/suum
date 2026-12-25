@@ -111,15 +111,16 @@ async function download(page, action) {
 }
 const tapTool = (page, g) => page.evaluate(g => document.querySelector('.mtabs button[data-g="' + g + '"]').click(), g);
 /* a small valid PNG screenshot with a coloured header band, added through the app's own upload path */
-async function addShot(page, name = 'shot.png', color = '#d9423a') {
-  await page.evaluate(async ([name, color]) => {
-    const c = document.createElement('canvas'); c.width = 300; c.height = 650; const x = c.getContext('2d');
-    x.fillStyle = '#f4efe6'; x.fillRect(0, 0, 300, 650); x.fillStyle = color; x.fillRect(0, 0, 300, 90);
-    x.fillStyle = '#222'; x.font = 'bold 32px sans-serif'; x.fillText(name, 20, 160); x.fillRect(20, 200, 260, 200);
+/* a test screenshot: tall (300×650) unless a size is given, e.g. [900, 420] for a landscape one; the coloured band is along its top */
+async function addShot(page, name = 'shot.png', color = '#d9423a', size = [300, 650]) {
+  await page.evaluate(async ([name, color, W, H]) => {
+    const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+    x.fillStyle = '#f4efe6'; x.fillRect(0, 0, W, H); x.fillStyle = color; x.fillRect(0, 0, W, Math.round(H * .14));
+    x.fillStyle = '#222'; x.font = 'bold 32px sans-serif'; x.fillText(name, 20, H * .25); x.fillRect(20, H * .31, W - 40, H * .31);
     const bl = await new Promise(r => c.toBlob(r, 'image/png')); const n = S.images.length;
     addImages([new File([bl], name, { type: 'image/png' })]);
     await new Promise(r => { const t = setInterval(() => { if (S.images.length > n) { clearInterval(t); r(); } }, 30); });
-  }, [name, color]);
+  }, [name, color, size[0], size[1]]);
 }
 
 module.exports = { tests, test, ok, eq, serve, openApp, zipNames, zipEntries, pngSize, gifInfo, download, tapTool, addShot, ROOT };

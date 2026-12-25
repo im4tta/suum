@@ -73,7 +73,12 @@ Drop a screenshot onto the stage (or paste with `Ctrl/⌘ + V`), pick a device, 
 - **Accessible** — the stage works from the keyboard (see below), the preview describes the scene to screen readers, every control has a name, text meets WCAG AA contrast in both themes, and dialogs take and return focus.
 - **First-run guide** — three short steps the first time you visit, with a sample scene. "Show the guide again" replays it.
 - **Phone safe areas** — the top bar and bottom nav stay clear of the notch and the home-indicator bar.
-- **Universal flipping** — every device rotates to landscape with the `L` key. Cameras, notches and crowns stay in the correct relative place.
+- **Landscape, per device, automatically** — drop a wide screenshot or recording on a phone or tablet and that device turns sideways with the screen the right way up; a tall one turns it back. A lone device on a portrait canvas takes a landscape canvas with it. The pop-up offers *Keep portrait* if you didn't want that, and a device you turned yourself is never turned back behind your back. Turn one device with `R` or the title-bar button, every device with `L`, or switch *Auto-rotate for wide screens* off in Style. Cameras, notches and buttons stay in their real places.
+- **Works sideways on phones** — hold the phone in landscape and the editor rearranges itself: the preview on the left, the open panel on the right, and the tabs in a rail down the edge with the + at the bottom under your thumb. Turning the phone re-fits the preview.
+- **Quick actions on the stage** — the preview's title bar names the selected device (tap it to change device) and has one-tap buttons to put a new screenshot on that device, turn it, duplicate it or remove it.
+- **Recognises screenshots** — a screenshot sized for another device (an iPhone SE, an iPad, a desktop page) gets a one-tap *Use iPhone SE* / *Use MacBook Pro 14″* in its pop-up.
+- **Recent devices** — the last four devices you picked sit at the top of the device list.
+- **Pop-ups with actions** — messages can carry a button (for example *Keep portrait*), so you can undo an automatic choice without hunting for it.
 - **3D View** — rotate any device to any yaw, pitch and roll with sliders, presets or direct drag (Shift to roll, Alt to move). The screen art stays flat and undistorted by default; perspective is optional. Rotate past 90° to see a spec-based back — iPhone square camera island, Samsung vertical lens stack, Pixel camera bar, Xiaomi circular island, watch sensors and laptop lids — drawn from real hardware layouts, with no fake frame around the device.
 - **1–4 device compositions** with direct manipulation: tap to select, drag to move, pinch to scale, twist to rotate.
 - **Layers panel** — visibility, reorder, and bring forward / backward / to front / to back, plus duplicate and delete.
@@ -115,7 +120,8 @@ Drop a screenshot onto the stage (or paste with `Ctrl/⌘ + V`), pick a device, 
 
 | Key | Action |
 |---|---|
-| `L` | Flip every device between portrait and landscape |
+| `R` | Turn the selected device between portrait and landscape |
+| `L` | Turn every device to landscape (again: back to portrait) |
 | `D` | Toggle dark chrome on live screens |
 | `1`–`4` | Set 1–4 device composition |
 | `F` | Focus / preview mode |
